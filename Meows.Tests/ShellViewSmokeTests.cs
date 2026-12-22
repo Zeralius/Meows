@@ -24,8 +24,11 @@ public sealed class ShellViewSmokeTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "meows-shell-" + Guid.NewGuid().ToString("N")[..10]);
 
+    private BackgroundTaskService? _background;
+
     public void Dispose()
     {
+        ShellRest.WaitFor(_background);
         PluginNames.Feline = true;
         TestStrings.Install();
         try { Directory.Delete(_root, recursive: true); } catch (Exception) { }
@@ -52,7 +55,7 @@ public sealed class ShellViewSmokeTests : IDisposable
         var text = TestStrings.Load();
         MeowsText.Use(text);
         var notifications = new NotificationCenter();
-        var background = new BackgroundTaskService(notifications, log);
+        var background = _background = new BackgroundTaskService(notifications, log);
         var store = new MeowsStore(_root, _ => { });
         var updater = new PluginUpdates("0.0.0-test", new HttpClient(new NoInternet()));
         var model = new MainWindowViewModel(new PluginCatalog(log, plugins ?? []), settings, log, notifications, background, text,

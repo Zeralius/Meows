@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace Meows.Plugins.Rehome.Services;
+namespace Meows.Disk;
 
 public sealed record RunResult(bool Started, int ExitCode, IReadOnlyList<string> Output, string? FailureReason)
 {
@@ -10,7 +10,7 @@ public sealed record RunResult(bool Started, int ExitCode, IReadOnlyList<string>
     public static RunResult NotStarted(string why) => new(false, -1, [], why);
 }
 
-/// <summary>Runs a command once, quietly, and hands back what it printed. Everything Rehome asks the machine goes through here.</summary>
+/// <summary>Runs a command once, quietly, and hands back what it printed. Everything Rehome and Scent ask the machine goes through here.</summary>
 public static class Run
 {
     public static async Task<RunResult> CaptureAsync(string fileName, IReadOnlyList<string> arguments, CancellationToken token, TimeSpan? timeout = null)

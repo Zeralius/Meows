@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Scent.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Scent.Views.ScentView"
+             x:DataType="vm:ScentViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsCard}"
+                    BorderBrush="{DynamicResource MeowsLineSoft}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="label" Text="{Binding GamesLine}" IsVisible="{Binding HasGames}" TextWrapping="Wrap" />
+                        <TextBlock Classes="label" Text="{Binding NoUpdatesLine}" IsVisible="{Binding HasNoUpdatesLine}" TextWrapping="Wrap" />
+                        <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Classes="label" VerticalAlignment="Center" Text="{m:Tr scent.show}" />
+                        <ComboBox ItemsSource="{Binding FilterChoices}" SelectedIndex="{Binding FilterIndex}" FontSize="11" />
+                        <ComboBox ItemsSource="{Binding SortChoices}" SelectedIndex="{Binding SortIndex}" FontSize="11" />
+                        <Button Content="{m:Tr scent.look}" Command="{Binding LookCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsDanger}"
+                    BorderBrush="{DynamicResource MeowsDangerLine}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,8"
+                    IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+            </Border>
+
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10,14,6" ColumnSpacing="8">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{m:Tr scent.hint}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="{m:Tr scent.reveal}" Command="{Binding RevealCommand}" FontSize="11" />
+                    <Button Content="{m:Tr scent.update}" Command="{Binding UpdateCommand}" FontSize="11" ToolTip.Tip="{m:Tr scent.update.tip}" />
+                    <Button Content="{m:Tr scent.uninstall}" Command="{Binding UninstallCommand}" FontSize="11" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Top" Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap"
+                       Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+
+            <ListBox ItemsSource="{Binding Programs}" SelectedItem="{Binding Selected}" Margin="8,0,8,8" Background="Transparent">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProgramViewModel">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="{Binding OpenedText}" FontSize="12" TextAlignment="Right" />
+                                <TextBlock Text="{Binding UpdateText}" Classes="label" TextAlignment="Right" IsVisible="{Binding HasUpdate}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" FontSize="12"
+                                       FontWeight="SemiBold" MinWidth="150" TextAlignment="Right" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- An uninstaller cannot be undone from here, so it asks. -->
+        <Border IsVisible="{Binding IsAsking}" Background="{DynamicResource MeowsVeil}" m:Veil.HoldsFocus="True">
+            <Border Background="{DynamicResource MeowsCard}"
+                    BorderBrush="{DynamicResource MeowsDangerLine}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20,16"
+                    MaxWidth="440"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding AskTitle}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="{m:Tr scent.ask.detail}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,8,*">
+                        <Button Content="{m:Tr scent.ask.cancel}" Command="{Binding CancelUninstallCommand}" Classes="safe"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        <Button Grid.Column="2" Content="{m:Tr scent.ask.go}" Command="{Binding ConfirmUninstallCommand}" Classes="danger"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Panel>
+
+</UserControl>

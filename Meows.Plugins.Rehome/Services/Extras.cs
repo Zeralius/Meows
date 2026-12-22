@@ -1,3 +1,4 @@
+using Meows.Disk;
 namespace Meows.Plugins.Rehome.Services;
 
 /// <summary>The things that go with the drive and are not folders, or are folders too small and too easily forgotten to leave in the list.</summary>

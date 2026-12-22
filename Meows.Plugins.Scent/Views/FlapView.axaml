@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Scent.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Scent.Views.FlapView"
+             x:DataType="vm:FlapViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsCard}"
+                    BorderBrush="{DynamicResource MeowsLineSoft}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Content="{m:Tr flap.look}" Command="{Binding LookCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsDanger}"
+                    BorderBrush="{DynamicResource MeowsDangerLine}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,8"
+                    IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+            </Border>
+
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10,14,6" ColumnSpacing="8">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{m:Tr flap.hint}" />
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding SelectedNote}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="{Binding SwitchText}" Command="{Binding SwitchCommand}" FontSize="11" />
+                    <Button Content="{m:Tr flap.reveal}" Command="{Binding RevealCommand}" FontSize="11" />
+                    <Button Content="{m:Tr flap.windows}" Command="{Binding WindowsCommand}" FontSize="11" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Top" Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap"
+                       Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+
+            <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected}" Margin="8,0,8,8" Background="Transparent">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StartupViewModel">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Command}" Classes="label" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Command}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="{Binding MakerText}" FontSize="12" TextAlignment="Right" />
+                                <TextBlock Text="{Binding KindText}" Classes="label" TextAlignment="Right" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding StateText}" VerticalAlignment="Center" FontSize="12"
+                                       FontWeight="SemiBold" MinWidth="50" TextAlignment="Right" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Panel>
+
+</UserControl>

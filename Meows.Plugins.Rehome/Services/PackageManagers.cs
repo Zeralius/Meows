@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Meows.Disk;
 
 namespace Meows.Plugins.Rehome.Services;
 
@@ -88,83 +89,18 @@ public static class PackageManagers
         return (packages, null, export);
     }
 
-    /// <summary>
-    /// winget prints a table meant for eyes, in the language of the machine: a header line, a
-    /// rule of dashes, then rows cut at the header's column starts. The columns are found by
-    /// where the header's words begin, not by what they say, since "Id" is "ID" here and
-    /// "Available" is "Verfügbar" on a German machine; and the fourth column is only there when
-    /// something has an update, so the source is the last column, whatever the count.
-    /// </summary>
+    /// <summary>The packages in <c>winget list</c>'s table that winget itself could put back.</summary>
     public static IReadOnlyList<ManagedPackage> ParseWingetTable(IReadOnlyList<string> lines)
     {
-        var headerAt = -1;
-        for (var i = 0; i < lines.Count - 1; i++)
-        {
-            if (lines[i].Length > 0 && !char.IsWhiteSpace(lines[i][0]) && lines[i + 1].TrimStart().StartsWith("---", StringComparison.Ordinal))
-            {
-                headerAt = i;
-                break;
-            }
-        }
-        if (headerAt < 0)
-            return [];
-
-        var starts = ColumnStarts(lines[headerAt]);
-        if (starts.Count < 4)
-            return [];
-        var idAt = starts[1];
-        var versionAt = starts[2];
-        var afterVersion = starts[3];
-        var sourceAt = starts[^1];
-
         var found = new List<ManagedPackage>();
-        foreach (var raw in lines.Skip(headerAt + 2))
+        foreach (var row in WingetTable.Rows(lines))
         {
-            var line = raw.TrimEnd();
-            if (line.Length <= versionAt)
-                continue;
-            var name = Cut(line, 0, idAt);
-            var id = Cut(line, idAt, versionAt);
-            var version = Cut(line, versionAt, afterVersion);
-            var source = Cut(line, sourceAt, line.Length);
-            if (name.Length == 0 || id.Length == 0)
-                continue;
             // Rows with no source are the registry's own, not something winget can put back.
-            if (!string.Equals(source, "winget", StringComparison.OrdinalIgnoreCase))
+            if (row.Length < 4 || !string.Equals(row[^1], "winget", StringComparison.OrdinalIgnoreCase))
                 continue;
-            found.Add(new ManagedPackage(Manager.Winget, id, name, version.Length == 0 ? null : version));
+            found.Add(new ManagedPackage(Manager.Winget, row[1], row[0], row[2].Length == 0 ? null : row[2]));
         }
         return found;
-
-        static string Cut(string line, int from, int to)
-        {
-            if (from >= line.Length)
-                return "";
-            var end = Math.Min(to, line.Length);
-            return end <= from ? "" : line[from..end].Trim();
-        }
-    }
-
-    /// <summary>Where each word of the header starts: a column begins where a word follows at least two spaces.</summary>
-    private static List<int> ColumnStarts(string header)
-    {
-        var starts = new List<int>();
-        var inWord = false;
-        var gap = 2;
-        for (var i = 0; i < header.Length; i++)
-        {
-            if (char.IsWhiteSpace(header[i]))
-            {
-                gap++;
-                inWord = false;
-                continue;
-            }
-            if (!inWord && (gap >= 2 || starts.Count == 0))
-                starts.Add(i);
-            inWord = true;
-            gap = 0;
-        }
-        return starts;
     }
 
     // ---- Chocolatey ----

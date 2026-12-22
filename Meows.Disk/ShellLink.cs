@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Meows.Plugins.Mouser.Services;
+namespace Meows.Disk;
 
 /// <summary>
 /// Enough of the Windows shortcut format to answer one question: what does this point at?

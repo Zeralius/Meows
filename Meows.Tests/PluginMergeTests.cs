@@ -39,7 +39,9 @@ public sealed class PluginMergeTests : IDisposable
         Assert.Equal("meows.backlog", map["meows.screenshot"]);
         Assert.Equal("meows.collar", map["meows.basket"]);
         Assert.Equal("meows.collar", map["meows.naptime"]);
-        Assert.Equal(11, map.Count);
+        Assert.Equal("meows.scent", map["meows.burrow"]);
+        Assert.Equal("meows.scent", map["meows.flap"]);
+        Assert.Equal(13, map.Count);
     }
 
     [Fact]

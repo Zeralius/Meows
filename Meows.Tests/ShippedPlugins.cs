@@ -34,6 +34,8 @@ internal static class ShippedPlugins
         typeof(Plugins.Pantry.PantryPlugin),
         typeof(Plugins.Bookshelf.BookshelfPlugin),
         typeof(Plugins.Vet.VetPlugin),
+        typeof(Plugins.Stash.StashPlugin),
+        typeof(Plugins.Scent.ScentPlugin),
         // kitten: next plugin goes here
     ];
 }

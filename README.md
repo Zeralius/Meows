@@ -35,6 +35,8 @@ to install.
 | **[Pantry](Meows.Plugins.Pantry/README.md)** | Recipe box with expiry dates and a weekly cooking plan |
 | **[Bookshelf](Meows.Plugins.Bookshelf/README.md)** | Ebook library: dedupe by content, unfinished first, staging for the ereader |
 | **[Vet](Meows.Plugins.Vet/README.md)** | Family PC health: disk room, reboot needed, backup age, diagnostic zip |
+| **[Stash](Meows.Plugins.Stash/README.md)** | Asset library: searches every model, sound, font and texture in a collected folder, inside the archives too, shows the licence, and copies a file into a project with the licence line written |
+| **[Scent](Meows.Plugins.Scent/README.md)** | Programs, in three pages: what is installed with its measured size, when it was last opened and whether it has an update; [Burrow](Meows.Plugins.Scent/Burrow/README.md), the folders removed programs left behind; and [Flap](Meows.Plugins.Scent/Flap/README.md), what starts with Windows, who signed it, and a switch |
 | **[Kibble](Meows.Plugins.Kibble/README.md)** | Sorts a folder of new material into queues, one key press at a time, and can bundle a pick into a comic |
 | **[Telegram Poster](Meows.Plugins.TelegramPoster/README.md)** | Drives a [Telegram posting bot](https://github.com/Zeralius/telegram-posting-bot): its groups, queues and schedule, including slowing a group down so a short queue lasts; on its second page, [Perch](Meows.Plugins.TelegramPoster/Perch/README.md), one timeline of what it will send and when, every group merged; on its third, [Portion](Meows.Plugins.TelegramPoster/Portion/README.md), what the bot will fail on in every queue before it fails at night, with the pictures that can be shrunk shrunk |
 
@@ -433,7 +435,7 @@ and none of the three is scanned. Duplicate plugin ids are ignored, and a plugin
 | `Meows.Plugins.Abstractions/` | The contract a plugin implements, published as a NuGet package |
 | `Meows.Plugins.*/` | The plugins listed above |
 | `Meows.Bot.Core/` | Shared: the posting bot's config and media rules |
-| `Meows.Disk/` | Shared: Recycle Bin deletion, folder walking, the drive scan, content hashing and what a folder is |
+| `Meows.Disk/` | Shared: Recycle Bin deletion, folder walking, the drive scan, content hashing, what a folder is, installed programs and shortcuts |
 | `Meows.Media/` | Shared: metadata stripping and fitting a picture to a limit, on the shell's Skia |
 | `template/` | The `dotnet new` template, published as `Meows.Plugins.Template` |
 | `examples/` | Five small plugins, one part of the contract each; built and tested, never shipped. [README](examples/README.md) |

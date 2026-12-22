@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Stash.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Stash.Views.StashView"
+             x:DataType="vm:StashViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Margin" Value="0,12,0,4" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsCard}"
+                    BorderBrush="{DynamicResource MeowsLineSoft}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,10">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding Query}"
+                                 IsEnabled="{Binding HasLibrary}"
+                                 PlaceholderText="{m:Tr stash.search.hint}"
+                                 AutomationProperties.Name="{m:Tr stash.search.name}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding KindChoices}" SelectedIndex="{Binding KindIndex}" FontSize="11" />
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding ShowChoices}" SelectedIndex="{Binding ShowIndex}" FontSize="11" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding LibraryText}" TextTrimming="CharacterEllipsis"
+                                   MaxWidth="360" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Content="{m:Tr stash.library.pick}" Command="{Binding PickLibraryCommand}" FontSize="11" />
+                    </Grid>
+                    <TextBlock Classes="label" Text="{m:Tr stash.library.nocatalogue}" IsVisible="{Binding IsCatalogueMissing}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource MeowsDanger}"
+                    BorderBrush="{DynamicResource MeowsDangerLine}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,8"
+                    IsVisible="{Binding HasError}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,4,320">
+
+                <DockPanel Grid.Column="0">
+                    <TextBlock DockPanel.Dock="Top" Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap"
+                               Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+                    <ListBox ItemsSource="{Binding Assets}" SelectedItems="{Binding Chosen}" SelectionMode="Multiple"
+                             Margin="8" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AssetViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Where}" Classes="label" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding Where}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" MaxWidth="220">
+                                        <TextBlock Text="{Binding StandingText}" FontSize="12" TextAlignment="Right" />
+                                        <TextBlock Text="{Binding PackName}" Classes="label" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <GridSplitter Grid.Column="1" Background="{DynamicResource MeowsRaised}" ResizeDirection="Columns" />
+
+                <Border Grid.Column="2" Classes="panel" BorderThickness="1,0,0,0">
+                    <ScrollViewer>
+                        <StackPanel Margin="14,0,14,14" Spacing="4">
+                            <TextBlock Classes="section" Text="{m:Tr stash.chosen}" />
+                            <TextBlock Text="{Binding ChosenText}" FontSize="12" TextWrapping="Wrap" />
+                            <StackPanel IsVisible="{Binding HasOne}" Spacing="4">
+                                <TextBlock Classes="section" Text="{m:Tr stash.licence}" />
+                                <TextBlock Text="{Binding LicenceText}" FontSize="12" TextWrapping="Wrap" />
+                                <StackPanel IsVisible="{Binding HasCredit}" Spacing="4">
+                                    <TextBlock Classes="section" Text="{m:Tr stash.credit}" />
+                                    <TextBlock Text="{Binding CreditText}" FontSize="12" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Content="{m:Tr stash.reveal}" Command="{Binding RevealCommand}" FontSize="11" Margin="0,6,0,0" />
+
+                            <TextBlock Classes="section" Text="{m:Tr stash.target}" />
+                            <TextBlock Text="{Binding TargetText}" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Classes="label" Text="{Binding ProjectText}" TextWrapping="Wrap" />
+                            <Button Content="{m:Tr stash.target.pick}" Command="{Binding PickTargetCommand}" FontSize="11" />
+                            <TextBlock Classes="section" Text="{m:Tr stash.usedfor}" />
+                            <TextBox Text="{Binding UsedFor}" PlaceholderText="{m:Tr stash.usedfor.hint}"
+                                     AutomationProperties.Name="{m:Tr stash.usedfor}" />
+                            <Button Content="{m:Tr stash.copy}" Command="{Binding CopyCommand}" Margin="0,8,0,0" />
+                            <TextBlock Classes="label" Text="{m:Tr stash.copy.note}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+            </Grid>
+        </DockPanel>
+
+        <!-- An unconfirmed licence is the one thing worth stopping a copy for. -->
+        <Border IsVisible="{Binding IsAsking}" Background="{DynamicResource MeowsVeil}" m:Veil.HoldsFocus="True">
+            <Border Background="{DynamicResource MeowsCard}"
+                    BorderBrush="{DynamicResource MeowsDangerLine}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20,16"
+                    MaxWidth="460"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{m:Tr stash.ask.title}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AskDetail}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,8,*">
+                        <Button Content="{m:Tr stash.ask.cancel}" Command="{Binding CancelCopyCommand}" Classes="safe"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        <Button Grid.Column="2" Content="{m:Tr stash.ask.go}" Command="{Binding ConfirmCopyCommand}" Classes="danger"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Panel>
+
+</UserControl>

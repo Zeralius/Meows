@@ -1,8 +1,7 @@
 using System.Text.RegularExpressions;
-using Meows.Disk;
 using Microsoft.Win32;
 
-namespace Meows.Plugins.Rehome.Services;
+namespace Meows.Disk;
 
 /// <summary>One row of the uninstall registry, as the Windows "Apps" list would show it.</summary>
 public sealed record InstalledProgram(

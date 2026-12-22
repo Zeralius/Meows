@@ -15,9 +15,11 @@ public sealed class StagedStartTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "meows-staged-" + Guid.NewGuid().ToString("N")[..10]);
     private ShellSettings _settings = null!;
+    private BackgroundTaskService? _background;
 
     public void Dispose()
     {
+        ShellRest.WaitFor(_background);
         TestStrings.Install();
         try { Directory.Delete(_root, recursive: true); } catch (Exception) { }
     }
@@ -47,7 +49,7 @@ public sealed class StagedStartTests : IDisposable
         MeowsText.Use(text);
         var notifications = new NotificationCenter();
         var model = new MainWindowViewModel(new PluginCatalog(log, [plugins]), _settings, log, notifications,
-            new BackgroundTaskService(notifications, log), text, _settings.LoadPreferences(),
+            _background = new BackgroundTaskService(notifications, log), text, _settings.LoadPreferences(),
             new MeowsStore(_root, _ => { }), new PluginUpdates("0.0.0-test", new HttpClient(new NoInternet())));
         model.Initialize(pluginsLater: true);
         return model;

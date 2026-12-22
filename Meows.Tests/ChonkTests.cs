@@ -149,12 +149,19 @@ public sealed class DiskScanTests : IDisposable
         for (var i = 0; i < 250; i++)
             Folder($"f{i}");
 
-        var reports = new List<ScanProgress>();
-        DiskScan.Run(_root, new ScanOptions(), new Progress<ScanProgress>(reports.Add), CancellationToken.None);
+        var reports = new Reports();
+        var tree = DiskScan.Run(_root, new ScanOptions(), reports, CancellationToken.None);
 
-        // Progress is posted through a synchronisation context, so the count is not worth
-        // asserting. That at least one arrived, and that the last is the final total, is.
-        Assert.NotEmpty(reports);
+        // One on the way, and the last is the final total.
+        Assert.True(reports.Count > 1);
+        Assert.Equal(tree.Size, reports[^1].BytesSeen);
+        Assert.True(reports[^1].FoldersSeen >= 250);
+    }
+
+    /// <summary>Takes each report as it is made. <see cref="Progress{T}"/> hands them to another thread, which on a busy machine comes after the test has looked.</summary>
+    private sealed class Reports : List<ScanProgress>, IProgress<ScanProgress>
+    {
+        public void Report(ScanProgress value) => Add(value);
     }
 
     [Fact]

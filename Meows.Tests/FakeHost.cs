@@ -220,8 +220,14 @@ public sealed class FakeHost : IMeowsHost
         public IBackgroundTask Run(string title, Func<IBackgroundContext, Task> work)
         {
             Requested.Add(title);
-            return new DeadTask(title);
+            var task = new DeadTask(title);
+            if (Runs)
+                _ = Task.Run(() => work(new DeadContext(CancellationToken.None)));
+            return task;
         }
+
+        /// <summary>For a test about the work itself: it is run, off the UI thread, and the test pumps the dispatcher.</summary>
+        public bool Runs { get; set; }
 
         public IBackgroundTask Schedule(string title, TimeSpan interval, Func<IBackgroundContext, Task> work,
             bool runImmediately = true)
