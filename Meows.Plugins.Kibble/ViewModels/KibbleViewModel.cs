@@ -165,10 +165,86 @@ public sealed class KibbleViewModel : ObservableObject, IDisposable, IHandoffTar
 
         Reload();
         SeedUndoFromJournal();
-        if (_sourceFolder.Length > 0 && Directory.Exists(_sourceFolder))
-            LoadFolder(_sourceFolder);
         _language = new LanguageWatch(OnEverythingChanged);
+        ReopenLastFolder();
     }
+
+    /// <summary>Counts folder loads, so a reopen that finishes late knows a newer folder came first.</summary>
+    private int _folderLoads;
+
+    private bool _disposed;
+
+    /// <summary>
+    /// The folder open last time, opened again. Listed off the UI thread when there is one: a
+    /// folder of thirty thousand pictures on a drive that has gone to sleep took seconds to list,
+    /// and every one of them was spent before Meows' window could appear. The tab is there at
+    /// once and fills when the listing arrives. Without a UI thread to come back to, as in a test,
+    /// there is no window waiting either, and it is opened in place as before.
+    /// </summary>
+    private void ReopenLastFolder()
+    {
+        var folder = _sourceFolder;
+        if (folder.Length == 0)
+            return;
+
+        if (SynchronizationContext.Current is null)
+        {
+            if (Directory.Exists(folder))
+                LoadFolder(folder, remember: false);
+            return;
+        }
+
+        _ = ReopenAsync(folder);
+    }
+
+    private async Task ReopenAsync(string folder)
+    {
+        var ticket = _folderLoads;
+        StatusMessage = _host.Text.Format("kibble.status.opening", folder);
+
+        List<PendingFile>? listed = null;
+        Exception? failed = null;
+        try
+        {
+            listed = await Task.Run(() => Directory.Exists(folder) ? ListFolder(folder) : null);
+        }
+        catch (Exception ex)
+        {
+            failed = ex;
+        }
+
+        // Closed meanwhile, or another folder was opened while this one was being listed.
+        if (_disposed || ticket != _folderLoads)
+            return;
+
+        if (failed is not null)
+        {
+            ErrorMessage = _host.Text.Format("kibble.error.read", folder, failed.Message);
+            return;
+        }
+
+        if (listed is null)
+        {
+            // Gone since last time: the tab opens as if nothing had been picked, as it did.
+            StatusMessage = _host.Text["kibble.status.start"];
+            return;
+        }
+
+        OpenFolder(folder, remember: false, listed);
+    }
+
+    /// <summary>
+    /// Everything, not just what the bot can post. A file it cannot use is exactly what you want
+    /// to see and deal with, rather than have quietly hidden.
+    ///
+    /// EnumerateFiles off a DirectoryInfo hands back the size and timestamp that the directory
+    /// walk already read, so nothing here asks the filesystem twice. On a couple of thousand files
+    /// that alone is the difference between 17ms and 284ms.
+    /// </summary>
+    private static List<PendingFile> ListFolder(string folder) =>
+        new DirectoryInfo(folder).EnumerateFiles()
+            .Select(info => new PendingFile(info.FullName, info.Name, info.Length, info.LastWriteTime))
+            .ToList();
 
     /// <summary>One send, however many files it moved, and the words for putting it back.</summary>
     private sealed record UndoBatch(IReadOnlyList<IntakeResult> Results, string Group, DateTime At);
@@ -1020,6 +1096,13 @@ public sealed class KibbleViewModel : ObservableObject, IDisposable, IHandoffTar
     /// </param>
     public void LoadFolder(string folder, bool remember)
     {
+        _folderLoads++;
+        OpenFolder(folder, remember, listed: null);
+    }
+
+    /// <param name="listed">The folder's files when they were listed already, off the UI thread.</param>
+    private void OpenFolder(string folder, bool remember, List<PendingFile>? listed)
+    {
         ErrorMessage = null;
         CancelThumbnails();
         ClearIncoming();
@@ -1048,16 +1131,8 @@ public sealed class KibbleViewModel : ObservableObject, IDisposable, IHandoffTar
 
         try
         {
-            // Everything, not just what the bot can post. A file it cannot use is exactly
-            // what you want to see and deal with, rather than have quietly hidden.
-            //
-            // EnumerateFiles off a DirectoryInfo hands back the size and timestamp that the
-            // directory walk already read, so nothing here asks the filesystem twice. On a
-            // couple of thousand files that alone is the difference between 17ms and 284ms.
             _pending.Clear();
-            foreach (var info in new DirectoryInfo(folder).EnumerateFiles())
-                _pending.Add(new PendingFile(info.FullName, info.Name, info.Length, info.LastWriteTime));
-
+            _pending.AddRange(listed ?? ListFolder(folder));
             SortPending();
         }
         catch (Exception ex)
@@ -1892,6 +1967,7 @@ public sealed class KibbleViewModel : ObservableObject, IDisposable, IHandoffTar
 
     public void Dispose()
     {
+        _disposed = true;
         _language.Dispose();
         CancelThumbnails();
         PreviewImage = null;

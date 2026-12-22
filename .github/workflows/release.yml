@@ -61,12 +61,15 @@ jobs:
       - name: Test before shipping anything
         run: dotnet test --configuration Release
 
+      # ReadyToRun: Avalonia and the shell arrive compiled, so a start does not spend its first
+      # seconds JIT-compiling the same code it compiled last time. About 23 MB more in the zip.
       - name: Publish the shell
         run: >
           dotnet publish Meows/Meows.csproj
           --configuration Release
           --runtime win-x64
           --self-contained true
+          -p:PublishReadyToRun=true
           -p:Version=${{ steps.version.outputs.value }}
           --output artifacts/Meows-win-x64
 

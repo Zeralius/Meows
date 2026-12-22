@@ -116,6 +116,7 @@
   "kibble.status.duplicate": "Schon in {0}, also ab nach Duplicates",
   "kibble.status.held": "Für {0} zurückgehalten. Es liegt im Ordner Held_Back der Gruppe.",
   "kibble.status.nothingtoundo": "Nichts rückgängig zu machen",
+  "kibble.status.opening": "{0} wird geöffnet…",
   "kibble.status.sent": "An {0} gesendet, {1}",
   "kibble.status.sentcomic": "{0} Seiten als {1} gesendet, {2}",
   "kibble.status.sentfiles": "{0} Dateien an {1} gesendet, {2}",

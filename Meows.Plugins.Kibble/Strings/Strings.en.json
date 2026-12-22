@@ -116,6 +116,7 @@
   "kibble.status.duplicate": "Already in {0}, so it went to Duplicates",
   "kibble.status.held": "Held back for {0}. It is in the group's Held_Back folder.",
   "kibble.status.nothingtoundo": "Nothing to undo",
+  "kibble.status.opening": "Opening {0}…",
   "kibble.status.sent": "Sent to {0}, {1}",
   "kibble.status.sentcomic": "Sent {0} pages as {1}, {2}",
   "kibble.status.sentfiles": "Sent {0} files to {1}, {2}",
