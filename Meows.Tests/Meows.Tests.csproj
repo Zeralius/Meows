@@ -70,6 +70,8 @@
     <ProjectReference Include="..\Meows.Plugins.Vet\Meows.Plugins.Vet.csproj" />
     <ProjectReference Include="..\Meows.Plugins.Stash\Meows.Plugins.Stash.csproj" />
     <ProjectReference Include="..\Meows.Plugins.Scent\Meows.Plugins.Scent.csproj" />
+    <ProjectReference Include="..\Meows.Plugins.Catwalk\Meows.Plugins.Catwalk.csproj" />
+    <ProjectReference Include="..\Meows.Plugins.Prowl\Meows.Plugins.Prowl.csproj" />
     <!-- The examples under examples/, so their views are smoke-tested like every plugin's. -->
     <ProjectReference Include="..\examples\Meow\Meow.csproj" />
     <ProjectReference Include="..\examples\Yowl\Yowl.csproj" />

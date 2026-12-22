@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Catwalk.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Catwalk.Views.CatwalkView"
+             x:DataType="vm:CatwalkViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="TextBlock.trouble">
+            <Setter Property="Foreground" Value="{DynamicResource MeowsWarnText}" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:CheckLine">
+            <StackPanel Margin="0,0,0,6">
+                <TextBlock Text="{Binding Text}" Classes.trouble="{Binding IsTrouble}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Detail}" Classes="label" IsVisible="{Binding HasDetail}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <DockPanel>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsCard}"
+                BorderBrush="{DynamicResource MeowsLineSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{m:Tr catwalk.refresh}" Command="{Binding RefreshCommand}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsDanger}"
+                BorderBrush="{DynamicResource MeowsDangerLine}"
+                BorderThickness="0,0,0,1"
+                Padding="14,8"
+                IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="270,4,*">
+
+            <DockPanel>
+                <ComboBox DockPanel.Dock="Top" ItemsSource="{Binding FilterChoices}" SelectedIndex="{Binding FilterIndex}"
+                          AutomationProperties.Name="{m:Tr catwalk.filter.name}"
+                          FontSize="11" Margin="10,10,10,4" HorizontalAlignment="Stretch" />
+                <StackPanel DockPanel.Dock="Bottom" Margin="14,6,14,10" Spacing="4">
+                    <TextBlock Classes="label" Text="{m:Tr catwalk.roots.why}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Roots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding}" FontSize="12" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
+                                    <Button Grid.Column="1" Content="✕" FontSize="10" Padding="6,2"
+                                            Command="{Binding $parent[UserControl].((vm:CatwalkViewModel)DataContext).RemoveRootCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{m:Tr catwalk.roots.remove}"
+                                            ToolTip.Tip="{m:Tr catwalk.roots.remove}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{m:Tr catwalk.roots.add}" Command="{Binding AddRootCommand}" FontSize="11" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Projects}" SelectedItem="{Binding Selected}" Margin="8,0,8,0" Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProjectViewModel">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Line}" FontSize="11" Classes="label" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Background="{DynamicResource MeowsRaised}" ResizeDirection="Columns" />
+
+            <DockPanel Grid.Column="2">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="14" Margin="14,10,14,4" IsVisible="{Binding HasPlan}">
+                    <RadioButton GroupName="side" Content="{m:Tr catwalk.side.questions}" IsChecked="{Binding ShowsQuestions}" />
+                    <RadioButton GroupName="side" Content="{m:Tr catwalk.side.release}" IsChecked="{Binding ShowRelease}" />
+                </StackPanel>
+
+                <Panel>
+                    <!-- The questions, and the one in front with room for an answer. -->
+                    <Grid RowDefinitions="*,Auto" IsVisible="{Binding ShowsQuestions}">
+                        <TextBlock Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap" VerticalAlignment="Top"
+                                   Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+                        <ListBox ItemsSource="{Binding Questions}" SelectedItem="{Binding Question}" Margin="8,4,8,4" Background="Transparent"
+                                 IsVisible="{Binding !IsEmpty}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:QuestionViewModel">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Line}" FontSize="11" Classes="label" Classes.trouble="{Binding Blocks}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border Grid.Row="1" Background="{DynamicResource MeowsCard}" BorderBrush="{DynamicResource MeowsLineSoft}"
+                                BorderThickness="0,1,0,0" Padding="14,10">
+                            <StackPanel Spacing="8">
+                                <ScrollViewer MaxHeight="190" IsVisible="{Binding HasQuestion}">
+                                    <StackPanel Spacing="4">
+                                        <SelectableTextBlock Text="{Binding Question.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <SelectableTextBlock Text="{Binding Question.Detail}" IsVisible="{Binding Question.HasDetail}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <StackPanel Spacing="8" IsVisible="{Binding Question.IsAnsweredHere, FallbackValue=False}">
+                                    <TextBox Text="{Binding Question.Answer}"
+                                             PlaceholderText="{Binding Question.AnswerHint}"
+                                             AutomationProperties.Name="{m:Tr catwalk.answer.name}"
+                                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="58" MaxHeight="150" />
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                                        <Button Classes="safe" Content="{Binding Question.SendText}" Command="{Binding SendCommand}" />
+                                        <Button Grid.Column="1" Content="{m:Tr catwalk.question.file}" Command="{Binding OpenQuestionFileCommand}"
+                                                IsVisible="{Binding Question.HasFile, FallbackValue=False}" />
+                                        <TextBlock Grid.Column="2" Classes="label" Text="{m:Tr catwalk.answer.note}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Question.IsReply, FallbackValue=False}">
+                                    <Button Content="{m:Tr catwalk.question.session}" Command="{Binding OpenSessionCommand}" />
+                                    <TextBlock Classes="label" Text="{m:Tr catwalk.question.session.note}" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasAnswered}">
+                                    <TextBlock Classes="label" Text="{Binding AnsweredText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="{m:Tr catwalk.answer.back}" Command="{Binding TakeBackCommand}" FontSize="11" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- The release of the project in front. -->
+                    <ScrollViewer IsVisible="{Binding ShowRelease}">
+                        <StackPanel Margin="14,8,20,16">
+                            <TextBlock Text="{Binding PlanText}" TextWrapping="Wrap" />
+                            <ProgressBar Value="{Binding PlanProgress}" Margin="0,8,0,8" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{m:Tr catwalk.open.plan}" Command="{Binding OpenPlanCommand}" FontSize="11" />
+                                <Button Content="{m:Tr catwalk.open.register}" Command="{Binding OpenRegisterCommand}" FontSize="11" />
+                                <Button Content="{m:Tr catwalk.open.folder}" Command="{Binding OpenFolderCommand}" FontSize="11" />
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding HasNextSteps}">
+                                <TextBlock Classes="section" Text="{m:Tr catwalk.section.next}" />
+                                <ItemsControl ItemsSource="{Binding NextSteps}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <TextBlock Classes="section" Text="{m:Tr catwalk.section.licences}" />
+                            <ItemsControl ItemsSource="{Binding LicenceLines}" />
+
+                            <StackPanel IsVisible="{Binding HasArt}">
+                                <TextBlock Classes="section" Text="{m:Tr catwalk.section.art}" />
+                                <ItemsControl ItemsSource="{Binding ArtLines}" />
+                            </StackPanel>
+
+                            <TextBlock Classes="section" Text="{m:Tr catwalk.section.steps}" />
+                            <CheckBox Content="{m:Tr catwalk.steps.all}" IsChecked="{Binding ShowEveryStep}" FontSize="12" />
+                            <TextBlock Classes="label" Text="{m:Tr catwalk.steps.none}" IsVisible="{Binding HasNoOpenSteps}" />
+                            <ItemsControl ItemsSource="{Binding OpenSteps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StepGroup">
+                                        <StackPanel Margin="0,8,0,0" Spacing="4">
+                                            <TextBlock Text="{Binding Section}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <ItemsControl ItemsSource="{Binding Steps}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:StepViewModel">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,6">
+                                                            <TextBlock Text="{Binding Mark}" Classes="label" IsVisible="{Binding HasMark}" Margin="0,2,0,0" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+
+</UserControl>

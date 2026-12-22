@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Meows.Plugins.Stash.Services;
+namespace Meows.Disk;
 
 /// <summary>
 /// Whether something may go into a project. The order matters: a pack with two marks is what the

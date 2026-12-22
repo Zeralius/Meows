@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Prowl.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Prowl.Views.ProwlView"
+             x:DataType="vm:ProwlViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="TextBlock.down">
+            <Setter Property="Foreground" Value="{DynamicResource MeowsDangerText}" />
+        </Style>
+        <Style Selector="TextBlock.soon">
+            <Setter Property="Foreground" Value="{DynamicResource MeowsWarnText}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsCard}"
+                BorderBrush="{DynamicResource MeowsLineSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="label" Text="{Binding Status}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding IntervalChoices}" SelectedIndex="{Binding IntervalIndex}" FontSize="11"
+                          AutomationProperties.Name="{m:Tr prowl.every.name}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="{m:Tr prowl.check}" Command="{Binding CheckCommand}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsDanger}"
+                BorderBrush="{DynamicResource MeowsDangerLine}"
+                BorderThickness="0,0,0,1"
+                Padding="14,8"
+                IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,4,300">
+
+            <Panel>
+                <TextBlock Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap"
+                           Text="{m:Tr prowl.empty}" IsVisible="{Binding IsEmpty}" />
+                <ListBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Selected}" Margin="8" Background="Transparent" IsVisible="{Binding !IsEmpty}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TargetViewModel">
+                            <Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{Binding Glyph}" FontWeight="Bold" TextAlignment="Center"
+                                           Classes.down="{Binding IsDown}" Classes.soon="{Binding CertificateEndsSoon}" />
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Address}" Classes="label" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="1" MaxWidth="320">
+                                    <TextBlock Text="{Binding StateText}" FontSize="12" TextAlignment="Right" Classes.down="{Binding IsDown}" />
+                                    <TextBlock Text="{Binding DetailText}" FontSize="11" Classes="label" TextAlignment="Right" TextWrapping="Wrap"
+                                               Classes.soon="{Binding CertificateEndsSoon}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+
+            <GridSplitter Grid.Column="1" Background="{DynamicResource MeowsRaised}" ResizeDirection="Columns" />
+
+            <Border Grid.Column="2" Classes="panel" BorderThickness="1,0,0,0">
+                <ScrollViewer>
+                    <StackPanel Margin="14,12" Spacing="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="section" Text="{m:Tr prowl.add.title}" />
+                            <TextBox Text="{Binding NewAddress}" PlaceholderText="{m:Tr prowl.add.address.hint}" AutomationProperties.Name="{m:Tr prowl.add.address}" />
+                            <TextBox Text="{Binding NewName}" PlaceholderText="{m:Tr prowl.add.name}" AutomationProperties.Name="{m:Tr prowl.add.name}" />
+                            <Button Content="{m:Tr prowl.add}" Command="{Binding AddCommand}" />
+                            <TextBlock Classes="label" Text="{m:Tr prowl.add.why}" TextWrapping="Wrap" />
+                            <Button Content="{m:Tr prowl.server.add}" Command="{Binding AddServerCommand}" IsVisible="{Binding CanAddServer}" FontSize="11" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6" IsVisible="{Binding HasSelected}">
+                            <TextBlock Classes="section" Text="{Binding Selected.Name, FallbackValue=''}" />
+                            <StackPanel IsVisible="{Binding Selected.IsWeb, FallbackValue=False}" Spacing="4">
+                                <CheckBox Content="{m:Tr prowl.own}" IsChecked="{Binding Selected.OwnCertificate, FallbackValue=False}" FontSize="12" />
+                                <TextBlock Classes="label" Text="{m:Tr prowl.own.why}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{m:Tr prowl.open}" Command="{Binding OpenCommand}" FontSize="11" />
+                                <Button Content="{m:Tr prowl.remove}" Command="{Binding RemoveCommand}" FontSize="11" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+
+</UserControl>

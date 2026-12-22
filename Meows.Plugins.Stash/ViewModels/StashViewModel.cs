@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
+using Meows.Disk;
 using Meows.Plugins.Abstractions;
 using Meows.Plugins.Stash.Services;
 

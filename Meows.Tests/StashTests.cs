@@ -2,6 +2,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text;
 using Avalonia.Headless.XUnit;
+using Meows.Disk;
 using Meows.Plugins.Abstractions;
 using Meows.Plugins.Stash.Services;
 using Meows.Plugins.Stash.ViewModels;
