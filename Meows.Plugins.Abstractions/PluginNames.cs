@@ -12,7 +12,8 @@ namespace Meows.Plugins.Abstractions;
 /// </summary>
 public static class PluginNames
 {
-    private static readonly Dictionary<string, string> PlainByFeline = new(StringComparer.Ordinal);
+    /// <summary>Concurrent because the shell finds its plugins off the UI thread while the window reads names.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> PlainByFeline = new(StringComparer.Ordinal);
     private static bool _feline = true;
 
     /// <summary>True shows Purrge; false shows Duplicates. On by default, since it is the app's character.</summary>

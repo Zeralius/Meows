@@ -5,7 +5,8 @@ using Meows.Plugins.Carry.Views;
 
 namespace Meows.Plugins.Carry;
 
-public sealed class CarryPlugin : IMeowsPlugin
+/// <summary>A page of Chonk since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class CarryPlugin : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.carry";

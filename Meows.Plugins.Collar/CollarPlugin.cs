@@ -1,26 +1,20 @@
 using Avalonia.Controls;
 using Meows.Plugins.Abstractions;
+using Meows.Plugins.Basket;
 using Meows.Plugins.Collar.ViewModels;
 using Meows.Plugins.Collar.Views;
+using Meows.Plugins.Naptime;
 
 namespace Meows.Plugins.Collar;
 
-public sealed class CollarPlugin : IMeowsPlugin
+/// <summary>
+/// The planner, in three pages: the dates that matter, as Collar has always kept them; the task
+/// board (Basket until 6.3.0); and the habits (Naptime until 6.3.0). Three tabs that all asked
+/// "what is there to do?" are one now. Collar keeps its id, so its settings and history carry
+/// straight on; the other two read theirs from folders of their own under Collar's.
+/// </summary>
+public sealed class CollarPlugin() : PagedPlugin(new DatesPage(), new BasketPlugin(), new NaptimePlugin())
 {
-    public string Id => "meows.collar";
-
-    public string DisplayName => "Collar";
-
-    public string PlainName => "collar.name.plain";
-
-    public string Description => "collar.description";
-
-    public string Icon => "🏷";
-
-    public string Category => "group.everyday";
-
-    public PluginTopics Topics => PluginTopics.Everyday;
-
     /// <summary>A handoff Collar sends itself: show this entry. The note carries the entry's id.</summary>
     public const string ShowVerb = "collar.show";
 
@@ -30,10 +24,32 @@ public sealed class CollarPlugin : IMeowsPlugin
     /// <summary>The same, a week out: for things that want looking at, not today.</summary>
     public const string RemindWeek = "remind-week";
 
+    public override string PlainName => "collar.name.plain";
+
+    public override string Description => "collar.description";
+}
+
+/// <summary>The first page: the dates and the paper behind them.</summary>
+internal sealed class DatesPage : IMeowsPlugin
+{
+    public string Id => "meows.collar";
+
+    public string DisplayName => "Collar";
+
+    public string PlainName => "collar.page.plain";
+
+    public string Description => "collar.page.description";
+
+    public string Icon => "🏷";
+
+    public string Category => "group.everyday";
+
+    public PluginTopics Topics => PluginTopics.Everyday;
+
     public IReadOnlyList<PluginAction> Actions =>
     [
-        new(RemindToday, "collar.action.today", "collar.action.today.hint"),
-        new(RemindWeek, "collar.action.week", "collar.action.week.hint"),
+        new(CollarPlugin.RemindToday, "collar.action.today", "collar.action.today.hint"),
+        new(CollarPlugin.RemindWeek, "collar.action.week", "collar.action.week.hint"),
     ];
 
     public IReadOnlyList<RecordedKind> Records =>
@@ -82,7 +98,7 @@ public sealed class CollarPlugin : IMeowsPlugin
                 var id = entry.Id;
                 var shown = entry.Title.Trim().Length > 0 ? entry.Title.Trim() : kind;
                 hits.Add(new SearchHit(shown, $"{kind} · {entry.Due:d}",
-                    () => host.Handoff.Send(host.PluginId, new Handoff(ShowVerb, [], id))));
+                    () => host.Handoff.Send(host.PluginId, new Handoff(CollarPlugin.ShowVerb, [], id))));
             }
             return hits;
         }

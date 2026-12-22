@@ -6,7 +6,8 @@ using Meows.Plugins.Naptime.Views;
 
 namespace Meows.Plugins.Naptime;
 
-public sealed class NaptimePlugin : IMeowsPlugin
+/// <summary>A page of Collar since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class NaptimePlugin : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.naptime";

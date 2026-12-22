@@ -7,7 +7,8 @@ pick a drive with room, and it copies, checks every file, removes the original a
 directory junction where it was, so every path that pointed at the old place still works. It is
 for the 200 GB that is worth keeping but does not need to be on the fastest drive.
 
-Plugin id `meows.carry`. Chonk hands a folder over with *Carry to another drive*.
+A page of [Chonk](../README.md) since 6.3.0; it was a plugin of its own before. Its settings are in
+`%APPDATA%\Meows\plugins\meows.chonk\meows.carry\`, and `meows.carry` still reaches it. Chonk hands a folder over with *Carry to another drive*.
 
 ## Where it goes
 

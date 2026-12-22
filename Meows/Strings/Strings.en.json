@@ -84,6 +84,7 @@
   "home.show": "Show",
   "home.since": "Since you were last here, {0}",
   "home.since.never": "Everything that is going on",
+  "home.starting": "Switching on your plugins…",
   "home.title": "Home",
   "home.watches": "{0} schedules watching.",
   "home.watches.none": "No schedules running.",

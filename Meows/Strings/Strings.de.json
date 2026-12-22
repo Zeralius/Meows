@@ -84,6 +84,7 @@
   "home.show": "Einblenden",
   "home.since": "Seit du zuletzt hier warst, {0}",
   "home.since.never": "Alles, was gerade läuft",
+  "home.starting": "Deine Plugins werden eingeschaltet…",
   "home.title": "Start",
   "home.watches": "{0} Zeitpläne wachen.",
   "home.watches.none": "Keine Zeitpläne laufen.",

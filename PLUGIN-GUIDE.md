@@ -142,7 +142,7 @@ contract version the template was published with. No `ProjectReference`, no Meow
 ```xml
 <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.4" ExcludeAssets="runtime" />
-    <PackageReference Include="Meows.Plugins.Abstractions" Version="1.8.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Meows.Plugins.Abstractions" Version="1.9.0" ExcludeAssets="runtime" PrivateAssets="all" />
 </ItemGroup>
 ```
 
@@ -233,8 +233,8 @@ The shell checks this for you. At discovery it reads the contract version your a
 compiled against and refuses anything it cannot honour, **before constructing your plugin**, so
 none of your code runs. The reason appears on your plugin's card in place of its toggle:
 
-> Built for Meows contract 1.9.0, which is newer than this shell's 1.8.0. Update Meows, or rebuild
-> the plugin against 1.8.0.
+> Built for Meows contract 1.10.0, which is newer than this shell's 1.9.0. Update Meows, or rebuild
+> the plugin against 1.9.0.
 
 A mismatched **major** is refused either way, since a major bump means members may have been
 removed. A **newer** minor or patch is refused; an older one loads fine, because additive
@@ -543,7 +543,8 @@ added `IMultiGlance`, [up to three lines on the Home card](#a-line-on-the-home-t
 nothing else. **1.7.0** added `IMeowsPlugin.Topics` and the `PluginTopics` flags, for the
 [filter on the Plugins tab](#3-the-entry-point), and nothing else. **1.8.0** added `Veil`,
 [a confirmation the keyboard follows](#a-confirmation-over-the-view), and `PagedPlugin` with its
-nested hosts, [one plugin taking in another](#pages-one-plugin-taking-in-another).
+nested hosts, [one plugin taking in another](#pages-one-plugin-taking-in-another). **1.9.0** added
+`PagedViewModel.PageFor`, and a page's conditions have keys of their own.
 
 ### `DataDirectory`
 
@@ -964,7 +965,10 @@ public sealed class ChonkPlugin() : PagedPlugin(new MeasurePage(), new WeighInPl
 Each page keeps its own view and view model. A page that came from another plugin gets a host of
 its own (`NestedHost`): the main plugin's, with a data folder, settings and secrets under the id it
 used to have. The tab shows a button per page; a search hit, a handoff or a rule's action lands on
-the page that answers it. The shell carries over what was the absorbed plugin's: switched on, in a
+the page that answers it. Two pages may take the same kind of handoff: one sent to the plugin's id
+goes to the first that takes it, and one sent to the id a page used to have, `meows.carry`, goes to
+that page and no other. A condition a page sets is kept apart from the other pages', so two may both
+call theirs `due`. The shell carries over what was the absorbed plugin's: switched on, in a
 persona, in a rule, on Home, its history, and its data folder, and refuses an old copy of it left
 in the plugins folder. A job keeps its old name, `weighin.measure`, so a scheduled task still finds it.
 

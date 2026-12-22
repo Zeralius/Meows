@@ -5,7 +5,8 @@ using Meows.Plugins.Scoop.Views;
 
 namespace Meows.Plugins.Scoop;
 
-public sealed class ScoopPlugin : IMeowsPlugin
+/// <summary>A page of Litter since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class ScoopPlugin : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.scoop";

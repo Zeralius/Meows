@@ -4,6 +4,7 @@ using Meows.Plugins.Backlog.Services;
 using Meows.Plugins.Backlog.ViewModels;
 using Meows.Plugins.Backlog.Views;
 using Meows.Plugins.Larder;
+using Meows.Plugins.Screenshot;
 
 namespace Meows.Plugins.Backlog;
 
@@ -11,9 +12,10 @@ namespace Meows.Plugins.Backlog;
 /// Games, in two pages: what to play next, with ratings and a picker, and every installed Steam
 /// game by size and when it was last played (Larder until 6.2.0). Both read the same Steam
 /// libraries and were two tabs about one shelf. Backlog keeps its id, so its pile, ratings and
-/// history carry straight on; Larder reads its own settings from a folder under Backlog's.
+/// history carry straight on; Larder reads its own settings from a folder under Backlog's, and so
+/// does Screenshot, the third page since 6.3.0.
 /// </summary>
-public sealed class BacklogPlugin() : PagedPlugin(new PilePage(), new LarderPlugin())
+public sealed class BacklogPlugin() : PagedPlugin(new PilePage(), new LarderPlugin(), new ScreenshotPlugin())
 {
     /// <summary>A handoff Backlog sends itself: show this game. The note carries the entry's id.</summary>
     public const string ShowVerb = "backlog.show";

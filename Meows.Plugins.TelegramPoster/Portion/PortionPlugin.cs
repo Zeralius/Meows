@@ -5,7 +5,8 @@ using Meows.Plugins.Portion.Views;
 
 namespace Meows.Plugins.Portion;
 
-public sealed class PortionPlugin : IMeowsPlugin
+/// <summary>A page of Telegram Poster since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class PortionPlugin : IMeowsPlugin
 {
     public string Id => "meows.portion";
 

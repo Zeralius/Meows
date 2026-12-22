@@ -66,7 +66,10 @@ public interface IHandoffTarget
     void Receive(Handoff handoff);
 }
 
-/// <summary>The well known plugin ids, so a sender does not spell one wrong.</summary>
+/// <summary>
+/// The well known plugin ids, so a sender does not spell one wrong. The id of a plugin that has
+/// become a page of another, Portion's, still reaches that page.
+/// </summary>
 public static class KnownPlugins
 {
     public const string Purrge = "meows.purrge";

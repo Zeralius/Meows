@@ -7,7 +7,8 @@ using Meows.Plugins.Screenshot.Views;
 
 namespace Meows.Plugins.Screenshot;
 
-public sealed class ScreenshotPlugin : IMeowsPlugin
+/// <summary>A page of Backlog since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class ScreenshotPlugin : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.screenshot";

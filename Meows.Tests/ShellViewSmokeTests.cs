@@ -38,7 +38,7 @@ public sealed class ShellViewSmokeTests : IDisposable
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
     }
 
-    private (MainWindowViewModel Model, ShellSettings Settings) Build(Action<ShellPreferences>? before = null)
+    private (MainWindowViewModel Model, ShellSettings Settings) Build(Action<ShellPreferences>? before = null, IReadOnlyList<string>? plugins = null)
     {
         Directory.CreateDirectory(_root);
         var log = new ShellLog(Path.Combine(_root, "meows.log"));
@@ -55,10 +55,42 @@ public sealed class ShellViewSmokeTests : IDisposable
         var background = new BackgroundTaskService(notifications, log);
         var store = new MeowsStore(_root, _ => { });
         var updater = new PluginUpdates("0.0.0-test", new HttpClient(new NoInternet()));
-        var model = new MainWindowViewModel(new PluginCatalog(log, []), settings, log, notifications, background, text,
+        var model = new MainWindowViewModel(new PluginCatalog(log, plugins ?? []), settings, log, notifications, background, text,
             settings.LoadPreferences(), store, updater);
         model.Initialize();
         return (model, settings);
+    }
+
+    /// <summary>
+    /// Chonk as the shell loads it, with Carry a page of it: what Chonk or anyone sends to
+    /// Carry's old id switches Chonk on and lands on Carry's page, not on the measure before it.
+    /// </summary>
+    [AvaloniaFact]
+    public void Work_sent_to_an_absorbed_plugins_id_lands_on_its_page()
+    {
+        var plugins = Path.Combine(_root, "plugins-installed");
+        var chonk = Path.Combine(plugins, "Meows.Plugins.Chonk");
+        Directory.CreateDirectory(chonk);
+        foreach (var dll in new[] { "Meows.Plugins.Chonk.dll", "Meows.Disk.dll" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, dll), Path.Combine(chonk, dll));
+
+        var (model, _) = Build(plugins: [plugins]);
+        try
+        {
+            Assert.True(model.CanReach("meows.carry"));
+            Assert.False(model.CanReach("meows.scoop"));
+
+            var folder = Path.Combine(_root, "big");
+            Directory.CreateDirectory(folder);
+            Assert.True(model.SendHandoff("meows.test", "meows.carry", Handoff.Folder(folder)));
+
+            var pages = Assert.IsType<PagedViewModel>(((Control)model.SelectedTab!.Content!).DataContext);
+            Assert.Equal("meows.carry", pages.Selected!.Plugin.Id);
+        }
+        finally
+        {
+            model.Shutdown();
+        }
     }
 
     [AvaloniaFact]

@@ -201,6 +201,12 @@
                                IsVisible="{Binding AllHidden}"
                                Text="{m:Tr home.plugins.none}" />
 
+                    <TextBlock Foreground="{DynamicResource MeowsTextMuted}"
+                               FontSize="12"
+                               Margin="2,0,0,14"
+                               IsVisible="{Binding IsStarting}"
+                               Text="{m:Tr home.starting}" />
+
                     <!-- Somebody new: a ready-made set in one click, or the Plugins tab. -->
                     <Border Classes="card" IsVisible="{Binding IsWelcome}" Margin="0,0,0,14">
                         <StackPanel Spacing="10">

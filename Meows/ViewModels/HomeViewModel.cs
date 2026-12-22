@@ -189,7 +189,20 @@ public sealed class HomeViewModel : ObservableObject, IDisposable
     /// Nothing on and nothing hidden: somebody new, or somebody who switched everything off.
     /// Home then says where to start rather than one faint line pointing at another tab.
     /// </summary>
-    public bool IsWelcome => !HasPlugins && !HasHiddenPlugins;
+    public bool IsWelcome => !HasPlugins && !HasHiddenPlugins && !IsStarting;
+
+    /// <summary>The plugins are still being switched on, so an empty Home means wait, not welcome.</summary>
+    public bool IsStarting
+    {
+        get => _isStarting;
+        set
+        {
+            if (SetField(ref _isStarting, value))
+                OnPropertyChanged(nameof(IsWelcome));
+        }
+    }
+
+    private bool _isStarting;
 
     /// <summary>Plugins are on, but every one of them is hidden from Home.</summary>
     public bool AllHidden => !HasPlugins && HasHiddenPlugins;

@@ -2,7 +2,8 @@
 
 Sorts game screenshots by game: duplicates out, best-of picks to Scruff.
 
-Plugin id `meows.screenshot`.
+A page of [Backlog](../README.md) since 6.3.0; it was a plugin of its own before. Its settings are in
+`%APPDATA%\Meows\plugins\meows.backlog\meows.screenshot\`, and `meows.screenshot` still reaches it.
 
 ## What it does
 

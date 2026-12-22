@@ -17,38 +17,34 @@ to install.
 
 | Plugin | What it does |
 |---|---|
-| **[Chonk](Meows.Plugins.Chonk/README.md)** | Measures where the room on a drive went, biggest first, says what each folder actually is, notices an archive sitting beside its own extracted contents, and clears out what you no longer want; on its second page, [Weigh-In](Meows.Plugins.Chonk/WeighIn/README.md), measures every drive once a day and says what grew since last week |
+| **[Chonk](Meows.Plugins.Chonk/README.md)** | Measures where the room on a drive went, biggest first, says what each folder actually is, notices an archive sitting beside its own extracted contents, and clears out what you no longer want; on its second page, [Weigh-In](Meows.Plugins.Chonk/WeighIn/README.md), measures every drive once a day and says what grew since last week; on its third, [Carry](Meows.Plugins.Chonk/Carry/README.md), moves a folder to a drive with room, checks every file, and leaves a junction behind so every path that pointed at it still works |
 | **[Purrge](Meows.Plugins.Purrge/README.md)** | Finds files with identical content anywhere on the machine, groups them, and removes the copies you do not want; also checks that a backup copy is really complete and identical, without touching either side |
 | **[Molt](Meows.Plugins.Molt/README.md)** | Sheds caches and build output that can be rebuilt, and tells you what losing each one costs first |
-| **[Litter](Meows.Plugins.Litter/README.md)** | Clutter, in three pages: the downloads folder by age and kind with the downloads that never finished; [Catnip](Meows.Plugins.Litter/Catnip/README.md), what was downloaded and never opened; and [Mouser](Meows.Plugins.Litter/Mouser/README.md), empty folders, empty files and shortcuts pointing at things that are gone |
+| **[Litter](Meows.Plugins.Litter/README.md)** | Clutter, in four pages: the downloads folder by age and kind with the downloads that never finished; [Catnip](Meows.Plugins.Litter/Catnip/README.md), what was downloaded and never opened; [Mouser](Meows.Plugins.Litter/Mouser/README.md), empty folders, empty files and shortcuts pointing at things that are gone; and [Scoop](Meows.Plugins.Litter/Scoop/README.md), every drive's Recycle Bin in one list, put back one at a time or emptied per drive |
 | **[Saucer](Meows.Plugins.Saucer/README.md)** | Keeps what you copy, images included, and drops images into a folder for sorting |
 | **[Birdwatch](Meows.Plugins.Birdwatch/README.md)** | Watches accounts on Bluesky, Mastodon and Reddit, and any RSS feed with pictures in it, and saves what they post into that same folder, with no login anywhere |
 | **[Tin](Meows.Plugins.Tin/README.md)** | Reads the exports and statements your bank hands out, CSV or PDF, and says what is recurring, what quietly went up, and what is still going out for something you stopped using |
-| **[Collar](Meows.Plugins.Collar/README.md)** | Keeps the dates that matter and the paper behind them, and says so on the notification surface when one comes round |
+| **[Collar](Meows.Plugins.Collar/README.md)** | The planner, in three pages: the dates that matter and the paper behind them, said on the notification surface when one comes round; [Basket](Meows.Plugins.Collar/Basket/README.md), a local task board with lists, cards and due dates; and [Naptime](Meows.Plugins.Collar/Naptime/README.md), habits with daily ticks, weekly targets and streaks with one miss forgiven |
 | **[Scruff](Meows.Plugins.Scruff/README.md)** | Takes the metadata out of pictures, posts them to Bluesky, Mastodon, Discord, DeviantArt and Tumblr, and hands them to FurAffinity, X, Instagram and Reddit with every field spelled that site's way |
 | **[Familiar](Meows.Plugins.Familiar/README.md)** | The wizard's cat for the table: maps gridded or gridless, tokens cut round, handouts framed, on the bench or as a one-shot kit with its run sheet, handed to Foundry or Roll20 the way each wants it |
 | **[Rehome](Meows.Plugins.Rehome/README.md)** | Packs the machine up before a clean Windows install: what is installed and how to get it back, what the wipe takes and where to keep it, and the way back afterwards |
-| **[Scoop](Meows.Plugins.Scoop/README.md)** | Every drive's Recycle Bin in one list: what is in it, how big, how old, put back one at a time or emptied per drive |
 | **[Trail](Meows.Plugins.Trail/README.md)** | PATH read and explained: entries pointing nowhere, the same tool on there twice, and which one actually wins |
-| **[Carry](Meows.Plugins.Carry/README.md)** | Moves a folder to a drive with room, checks every file, and leaves a junction behind so every path that pointed at it still works |
 | **[Cattery](Meows.Plugins.Cattery/README.md)** | Every git repository under your project folders: its branch, uncommitted work, what is not pushed, and how long since anyone committed, the most neglected first |
 | **[Nest](Meows.Plugins.Nest/README.md)** | Game saves, maps, project files and keys: the few things that cannot be downloaded again, how much there is, and how long since each was copied somewhere else |
-| **[Basket](Meows.Plugins.Basket/README.md)** | Local task board with lists, cards and due dates. No account, no cloud |
-| **[Backlog](Meows.Plugins.Backlog/README.md)** | Games, in two pages: which to play next, with ratings and a picker; and [Larder](Meows.Plugins.Backlog/Larder/README.md), every installed Steam game with its size, when it was last played and which library it is in, the never-touched largest first |
-| **[Screenshot](Meows.Plugins.Screenshot/README.md)** | Sorts game screenshots by game: duplicates out, best-of picks to Scruff |
+| **[Backlog](Meows.Plugins.Backlog/README.md)** | Games, in three pages: which to play next, with ratings and a picker; [Larder](Meows.Plugins.Backlog/Larder/README.md), every installed Steam game with its size, when it was last played and which library it is in, the never-touched largest first; and [Screenshot](Meows.Plugins.Backlog/Screenshot/README.md), game screenshots by game, duplicates out and best-of picks to Scruff |
 | **[Pantry](Meows.Plugins.Pantry/README.md)** | Recipe box with expiry dates and a weekly cooking plan |
 | **[Bookshelf](Meows.Plugins.Bookshelf/README.md)** | Ebook library: dedupe by content, unfinished first, staging for the ereader |
 | **[Vet](Meows.Plugins.Vet/README.md)** | Family PC health: disk room, reboot needed, backup age, diagnostic zip |
-| **[Naptime](Meows.Plugins.Naptime/README.md)** | Habit tracker: daily ticks, weekly targets, streaks with one miss forgiven |
 | **[Kibble](Meows.Plugins.Kibble/README.md)** | Sorts a folder of new material into queues, one key press at a time, and can bundle a pick into a comic |
-| **[Portion](Meows.Plugins.Portion/README.md)** | Finds what the bot will fail on in every queue before it fails at night, and shrinks the pictures that can be shrunk |
-| **[Telegram Poster](Meows.Plugins.TelegramPoster/README.md)** | Drives a [Telegram posting bot](https://github.com/Zeralius/telegram-posting-bot): its groups, queues and schedule, including slowing a group down so a short queue lasts; on its second page, [Perch](Meows.Plugins.TelegramPoster/Perch/README.md), one timeline of what it will send and when, every group merged |
+| **[Telegram Poster](Meows.Plugins.TelegramPoster/README.md)** | Drives a [Telegram posting bot](https://github.com/Zeralius/telegram-posting-bot): its groups, queues and schedule, including slowing a group down so a short queue lasts; on its second page, [Perch](Meows.Plugins.TelegramPoster/Perch/README.md), one timeline of what it will send and when, every group merged; on its third, [Portion](Meows.Plugins.TelegramPoster/Portion/README.md), what the bot will fail on in every queue before it fails at night, with the pictures that can be shrunk shrunk |
 
-The last three are built around a specific posting bot. The rest are general purpose.
+The last two are built around a specific posting bot. The rest are general purpose.
 
 Since 6.1.0 a few that answered the same question are pages of one tab: Catnip and Mouser of
-Litter, Weigh-In of Chonk, Perch of Telegram Poster, and since 6.2.0 Larder of Backlog. Their settings, history, rules and personas
-came with them. What Meows is watching, which was the Purr plugin, is the shell's own **Watches**
+Litter, Weigh-In of Chonk, Perch of Telegram Poster, since 6.2.0 Larder of
+Backlog, and since 6.3.0 Portion of Telegram Poster, Scoop of Litter, Carry of Chonk, Screenshot of
+Backlog, and Basket and Naptime of Collar, which is the planner now. Their settings, history, rules
+and personas came with them. What Meows is watching, which was the Purr plugin, is the shell's own **Watches**
 tab.
 
 ## Getting it
@@ -468,6 +464,7 @@ window, for `--do`. **1.6.0**, with Meows 5.0.0, added the extra lines a plugin 
 its Home card. **1.7.0**, with Meows 5.1.0, added the topics a plugin is filed under for the
 filter on the Plugins tab. **1.8.0**, with Meows 6.0.0, added the
 veil that takes the keyboard with a confirmation, and, with 6.1.0, a plugin taking others in as pages.
+**1.9.0**, with Meows 6.3.0, lets work be sent to one page by the id it had as a plugin.
 
 Meows checks that version when it loads a plugin and refuses anything it cannot honour, with the
 reason on the plugin's card rather than a crash later:
@@ -521,7 +518,7 @@ To cut a release, with `<Version>` in `Meows/Meows.csproj` already saying the sa
 workflow refuses a tag that disagrees with it):
 
 ```bash
-git tag v6.2.2 && git push origin v6.2.2
+git tag v6.3.0 && git push origin v6.3.0
 ```
 
 ## Licence

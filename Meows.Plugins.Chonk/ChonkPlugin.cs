@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Meows.Plugins.Abstractions;
+using Meows.Plugins.Carry;
 using Meows.Plugins.Chonk.ViewModels;
 using Meows.Plugins.Chonk.Views;
 using Meows.Plugins.WeighIn;
@@ -11,8 +12,9 @@ namespace Meows.Plugins.Chonk;
 /// each drive has grown day by day (Weigh-In until 6.1.0). Weigh-In's "show me that folder" was
 /// already a handoff to Chonk; now it lands on the page beside it. Chonk keeps its id, so its
 /// settings and history carry straight on; Weigh-In reads its readings from a folder under Chonk's.
+/// The third page moves a big folder to a drive with room (Carry until 6.3.0).
 /// </summary>
-public sealed class ChonkPlugin() : PagedPlugin(new MeasurePage(), new WeighInPlugin())
+public sealed class ChonkPlugin() : PagedPlugin(new MeasurePage(), new WeighInPlugin(), new CarryPlugin())
 {
     public override string PlainName => "chonk.name.plain";
 

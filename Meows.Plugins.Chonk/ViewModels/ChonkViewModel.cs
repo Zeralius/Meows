@@ -186,7 +186,7 @@ public sealed class ChonkViewModel : ObservableObject, IDisposable, ISearchable,
 
     public bool CanReachKibble => _host.Handoff.CanReach(KnownPlugins.Kibble);
 
-    /// <summary>Carry's id, spelled here rather than in the contract, which has not changed for it.</summary>
+    /// <summary>The id Carry had as a plugin, which still reaches its page of this one.</summary>
     private const string CarryPlugin = "meows.carry";
 
     /// <summary>And a big folder worth keeping, but not on this drive, is Carry's.</summary>

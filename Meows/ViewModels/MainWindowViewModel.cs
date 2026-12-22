@@ -1097,7 +1097,12 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public bool HasPlugins => Plugins.Count > 0;
 
-    public void Initialize()
+    /// <summary>
+    /// Builds the shell's own tabs and, unless <paramref name="pluginsLater"/>, finds and switches
+    /// on the plugins. The app says later: it shows the window first and then calls
+    /// <see cref="StartPluginsAsync"/>, so nobody looks at nothing while fifteen plugins open.
+    /// </summary>
+    public void Initialize(bool pluginsLater = false)
     {
         // The ready-made personas, once: a fresh start and an upgrade both find them in the list,
         // and one deleted afterwards stays deleted.
@@ -1156,8 +1161,107 @@ public sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(LogLines));
         SelectedTab = Tabs[0];
         _background.RestartActionFor = RestartActionFor;
+        if (pluginsLater)
+        {
+            IsStarting = true;
+            return;
+        }
         Rescan();
+        AfterPlugins();
+    }
 
+    private bool _isStarting;
+
+    /// <summary>The window is up and the plugins are still being found or switched on.</summary>
+    public bool IsStarting
+    {
+        get => _isStarting;
+        private set
+        {
+            if (!SetField(ref _isStarting, value))
+                return;
+            if (_home is not null)
+                _home.IsStarting = value;
+        }
+    }
+
+    /// <summary>Plugins that were on last time and have not had their turn yet, in order.</summary>
+    private readonly List<string> _waitingToStart = [];
+
+    /// <summary>A persona picked while the plugins were still being found, applied once they are.</summary>
+    private string? _personaAfterStart;
+
+    /// <summary>
+    /// The second half of a start, with the window already up. Finding the plugins, which is
+    /// reading some fifty files, happens off the UI thread; each plugin is then switched on by
+    /// itself, and the window draws and answers in between.
+    /// </summary>
+    public async Task StartPluginsAsync()
+    {
+        var starting = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            var discovered = await Task.Run(_catalog.Discover);
+            var found = starting.ElapsedMilliseconds;
+            if (_isShutDown)
+                return;
+            List(discovered);
+            while (_waitingToStart.Count > 0)
+            {
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { }, Avalonia.Threading.DispatcherPriority.Background);
+                SwitchOnNext();
+            }
+            _log.Write("shell", $"Plugins found in {found} ms and all switched on after {starting.ElapsedMilliseconds} ms.");
+        }
+        catch (Exception ex)
+        {
+            _log.Write("shell", $"Starting the plugins failed: {ex}", LogLevel.Error);
+        }
+        finally
+        {
+            IsStarting = false;
+        }
+
+        if (_isShutDown)
+            return;
+        RefreshPersonas();
+        if (_personaAfterStart is { } persona)
+        {
+            _personaAfterStart = null;
+            ApplyPersona(persona);
+        }
+        AfterPlugins();
+    }
+
+    /// <summary>
+    /// Switches on the first plugin still waiting. As with a persona, what follows a switch by
+    /// hand, the activation file, Home and the persona lists, is done once at the end instead of
+    /// once per plugin, and no tab is brought to the front.
+    /// </summary>
+    private void SwitchOnNext()
+    {
+        if (_waitingToStart.Count == 0)
+            return;
+        var id = _waitingToStart[0];
+        var entry = Plugins.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+        var before = _applyingPersona;
+        _applyingPersona = true;
+        try
+        {
+            if (entry is not null)
+                entry.IsActivated = true;
+        }
+        finally
+        {
+            _applyingPersona = before;
+            // Only now: until it is on it has to be in the list of what to keep switched on.
+            _waitingToStart.Remove(id);
+        }
+    }
+
+    /// <summary>What needs the plugins to be there first: Home's lines, the update check, the rules' clock.</summary>
+    private void AfterPlugins()
+    {
         _home?.Refresh();
 
         // Only plugins put there through this tab are asked about, so on most machines this
@@ -1184,12 +1288,23 @@ public sealed class MainWindowViewModel : ObservableObject
         foreach (var entry in Plugins.Where(p => p.IsActivated).ToList())
             Deactivate(entry);
 
+        List(_catalog.Discover());
+        while (_waitingToStart.Count > 0)
+            SwitchOnNext();
+        _home?.Refresh();
+        RefreshPersonas();
+    }
+
+    /// <summary>The cards for what was found, and which of them are to be switched on.</summary>
+    private void List(IReadOnlyList<PluginDescriptor> discovered)
+    {
+        _waitingToStart.Clear();
+
         Plugins.Clear();
         _dormant.Clear();
 
         // A plugin that took others in as pages carries over what was theirs before anything
         // is switched on, and an old copy of an absorbed one left in the folder is refused.
-        var discovered = _catalog.Discover();
         var merges = PluginMerges.Map(discovered);
         foreach (var line in PluginMerges.Apply(merges, _settings, _preferences, _store))
             _log.Write("plugins", line);
@@ -1215,9 +1330,7 @@ public sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasPlugins));
         OpenPluginsFolderCommand.RaiseCanExecuteChanged();
 
-        foreach (var entry in Plugins.Where(p => activated.Contains(p.Id)))
-            entry.IsActivated = true;
-        RefreshPersonas();
+        _waitingToStart.AddRange(Plugins.Where(p => activated.Contains(p.Id)).Select(p => p.Id));
     }
 
     /// <summary>
@@ -1394,6 +1507,16 @@ public sealed class MainWindowViewModel : ObservableObject
         var persona = _preferences.Personas.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.Ordinal));
         if (persona is null)
             return;
+
+        // Not found yet, so there is nothing to switch; picked again by itself once there is.
+        if (IsStarting && Plugins.Count == 0)
+        {
+            _personaAfterStart = name;
+            return;
+        }
+
+        // The persona says everything that is to be on, those still waiting for their turn included.
+        _waitingToStart.Clear();
 
         var switching = System.Diagnostics.Stopwatch.StartNew();
         var activated = Plugins.Where(p => p.IsActivated).Select(p => p.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -1680,18 +1803,29 @@ public sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Installed and loadable. Whether it takes a particular handoff is only known once it is open.</summary>
-    private bool CanReach(string pluginId) =>
-        Plugins.Any(p => string.Equals(p.Id, pluginId, StringComparison.OrdinalIgnoreCase) && p.IsCompatible);
+    public bool CanReach(string pluginId) => EntryFor(pluginId) is not null;
+
+    /// <summary>
+    /// The plugin with this id, or the one that took it in as a page: what was sent to Portion
+    /// before it became a page of Telegram Poster still finds it. Only ones that can be opened.
+    /// </summary>
+    private PluginEntryViewModel? EntryFor(string pluginId)
+    {
+        var usable = Plugins.Where(p => p.IsCompatible).ToList();
+        return usable.FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.OrdinalIgnoreCase))
+               ?? usable.FirstOrDefault(p => p.Descriptor.Plugin is PagedPlugin paged &&
+                                             paged.Absorbed.Any(a => string.Equals(a.Id, pluginId, StringComparison.OrdinalIgnoreCase)));
+    }
 
     /// <summary>
     /// One plugin handing work to another. The receiver is switched on if it is not already,
     /// because "find duplicates here" from Chonk means open Purrge; its tab comes to the front;
     /// and its view model is asked whether it takes this before it is given it.
     /// </summary>
-    private bool SendHandoff(string fromId, string toId, Handoff handoff)
+    public bool SendHandoff(string fromId, string toId, Handoff handoff)
     {
-        var entry = Plugins.FirstOrDefault(p => string.Equals(p.Id, toId, StringComparison.OrdinalIgnoreCase));
-        if (entry is null || !entry.IsCompatible)
+        var entry = EntryFor(toId);
+        if (entry is null)
             return false;
 
         if (!_pluginTabs.ContainsKey(entry.Id))
@@ -1706,6 +1840,10 @@ public sealed class MainWindowViewModel : ObservableObject
         var tab = _pluginTabs[entry.Id];
         var target = (tab.Content as Avalonia.Controls.Control)?.DataContext as IHandoffTarget
                      ?? tab.Content as IHandoffTarget;
+
+        // Sent to a page by the id it used to have, so to that page and no other.
+        if (target is PagedViewModel pages && !string.Equals(entry.Id, toId, StringComparison.OrdinalIgnoreCase))
+            target = pages.PageFor(toId);
 
         if (target is null || !target.Accepts(handoff))
         {
@@ -1787,8 +1925,17 @@ public sealed class MainWindowViewModel : ObservableObject
             _home?.Refresh();
     }
 
-    private void PersistActivations() =>
-        _settings.SaveActivatedPlugins(Plugins.Where(p => p.IsActivated).Select(p => p.Id));
+    /// <summary>
+    /// What is on, and during a start also what is still waiting to be: a plugin switched by hand
+    /// halfway through a start, or a crash there, must not leave the rest off next time.
+    /// </summary>
+    private void PersistActivations()
+    {
+        if (IsStarting && Plugins.Count == 0)
+            return;
+        _settings.SaveActivatedPlugins(Plugins.Where(p => p.IsActivated).Select(p => p.Id)
+            .Concat(_waitingToStart).Distinct(StringComparer.OrdinalIgnoreCase));
+    }
 
     /// <summary>Every installed plugin that could be switched on, by id.</summary>
     private IReadOnlyList<string> InstalledPluginIds() =>
@@ -1856,8 +2003,13 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>The Watches tab's model, which listens to the shell and the language until shut down.</summary>
     private PurrViewModel? _watches;
 
+    private bool _isShutDown;
+
     public void Shutdown()
     {
+        // A start still going stops here rather than opening plugins behind a window that has gone.
+        _isShutDown = true;
+        _waitingToStart.Clear();
         _popOuts.CloseAll();
         MarkSeen();
         foreach (var entry in Plugins.Where(p => p.IsActivated).ToList())

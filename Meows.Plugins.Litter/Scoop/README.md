@@ -1,5 +1,8 @@
 # Scoop
 
+A page of [Litter](../README.md) since 6.3.0; it was a plugin of its own before. Its settings are in
+`%APPDATA%\Meows\plugins\meows.litter\meows.scoop\`, and `meows.scoop` still reaches it.
+
 *Goes through what was thrown out.*
 
 Every drive's Recycle Bin in one list: what is in it, how big each thing was, where it came

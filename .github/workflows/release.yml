@@ -75,9 +75,15 @@ jobs:
 
       # The shell does not reference plugin projects, which is what keeps them drop-in, so
       # publishing alone produces an app with no plugins. Each one has to be staged.
+      #
+      # They are compiled ahead of time too, or each one spends its first moments in the JIT while
+      # the person watches. Crossgen has to be shown the shell's own Avalonia for that: without it,
+      # it leaves everything that touches a view for later, which is most of a plugin. That
+      # reference is for the compiler only, and nothing of the shell's ends up in the output.
       - name: Build the plugins
         shell: pwsh
         run: |
+          $shell = (Resolve-Path artifacts/Meows-win-x64).Path
           # Found on disk rather than listed here. A list has to be edited for every new plugin,
           # and forgetting to is not caught by anything until the package ships without it.
           $projects = Get-ChildItem Meows.Plugins.* -Directory |
@@ -88,7 +94,10 @@ jobs:
           if ($projects.Count -eq 0) { throw "No plugin projects found" }
 
           foreach ($project in $projects) {
-            dotnet build $project --configuration Release
+            $name = [IO.Path]::GetFileNameWithoutExtension($project)
+            dotnet publish $project --configuration Release --runtime win-x64 --self-contained false `
+              -p:PublishReadyToRun=true "-p:PublishReadyToRunCrossgen2ExtraArgs=-r:$shell/*.dll" `
+              --output "artifacts/plugins/$name"
             if ($LASTEXITCODE -ne 0) { throw "Failed to build $project" }
           }
           "built $($projects.Count) plugin(s)"
@@ -96,7 +105,7 @@ jobs:
       - name: Stage the plugins into the package
         shell: pwsh
         run: |
-          # Copy the whole build output rather than just the plugin dll. A plugin may bring
+          # Copy the whole publish output rather than just the plugin dll. A plugin may bring
           # libraries of its own: Telegram Poster and Kibble need Meows.Bot.Core.dll, and
           # Purrge, Chonk, Scruff and Meows.Bot.Core itself need Meows.Disk.dll,
           # which is loaded from the plugin's own folder. Avalonia and the contract are not
@@ -109,8 +118,8 @@ jobs:
           foreach ($p in $plugins) {
             $dest = "artifacts/Meows-win-x64/plugins/$p"
             New-Item -ItemType Directory -Force $dest | Out-Null
-            Copy-Item "$p/bin/Release/*.dll" $dest
-            Copy-Item "$p/bin/Release/*.deps.json" $dest -ErrorAction SilentlyContinue
+            Copy-Item "artifacts/plugins/$p/*.dll" $dest
+            Copy-Item "artifacts/plugins/$p/*.deps.json" $dest -ErrorAction SilentlyContinue
           }
           Get-ChildItem artifacts/Meows-win-x64/plugins -Directory | ForEach-Object {
             $files = (Get-ChildItem $_.FullName -File | ForEach-Object Name) -join ', '

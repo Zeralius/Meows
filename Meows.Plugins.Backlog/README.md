@@ -11,6 +11,9 @@ Since 6.2.0 Backlog is *Games*, in two pages: **What next**, which is everything
 Larder was a plugin of its own until then; its settings now live under Backlog's folder, in
 `meows.larder`, and it is in the Everyday group with Backlog rather than with the disk tools.
 
+Since 6.3.0 the third page is **[Screenshot](Screenshot/README.md)**, screenshots sorted by game.
+Its settings are in `meows.screenshot`, and its job is still `Meows.exe --do screenshot.scan`.
+
 ## What it does
 
 Reads Steam's own manifests (the same ones Larder reads) and folds every installed game into

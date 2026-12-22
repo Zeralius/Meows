@@ -7,6 +7,15 @@ the domain, the filter that should have been changed in March.
 
 Plugin id `meows.collar`.
 
+## Pages
+
+Since 6.3.0 Collar is the *Planner*, in three pages: **Dates**, which is everything below;
+**[Basket](Basket/README.md)**, the task board; and **[Naptime](Naptime/README.md)**, the habits. The
+other two were plugins of their own until then. Their settings now live under Collar's folder, in
+`meows.basket` and `meows.naptime`, and the job is still `Meows.exe --do basket.due`. Files handed
+to the planner become dates; files handed to `meows.basket` become cards. Dates that are due and
+cards that are due are two notifications, not one.
+
 ## Why this one raises notifications
 
 Every other plugin here answers a question about files, and a file is still there tomorrow.

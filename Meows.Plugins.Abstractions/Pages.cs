@@ -232,6 +232,28 @@ public sealed class PagedViewModel : ObservableObject, IDisposable, ISearchable,
         return undo.Undo(stored);
     }
 
+    /// <summary>
+    /// The page that used to be the plugin with this id, as somewhere to hand work to, or null
+    /// when no page has it. A handoff sent to Carry means Carry, although the page before it, a
+    /// drive's measure, takes a folder too. Since 1.9.0.
+    /// </summary>
+    public IHandoffTarget? PageFor(string pluginId) =>
+        Pages.FirstOrDefault(p => string.Equals(p.Plugin.Id, pluginId, StringComparison.OrdinalIgnoreCase)) is
+            { Model: IHandoffTarget target } page
+            ? new OnePage(this, page, target)
+            : null;
+
+    private sealed class OnePage(PagedViewModel all, PluginPage page, IHandoffTarget target) : IHandoffTarget
+    {
+        public bool Accepts(Handoff handoff) => Safely(() => target.Accepts(handoff));
+
+        public void Receive(Handoff handoff)
+        {
+            all.Show(page);
+            target.Receive(handoff);
+        }
+    }
+
     public bool Accepts(Handoff handoff) =>
         Pages.Any(p => p.Model is IHandoffTarget target && Safely(() => target.Accepts(handoff)));
 
@@ -352,7 +374,7 @@ public sealed class NestedHost(IMeowsHost outer, string pageId, IHandoffTarget? 
 
     public void Log(LogLevel level, string message) => outer.Log(level, message);
 
-    public IMeowsNotifications Notifications => outer.Notifications;
+    public IMeowsNotifications Notifications { get; } = new PrefixedNotifications(outer.Notifications, pageId);
 
     public IMeowsBackgroundWork Background => outer.Background;
 
@@ -473,6 +495,30 @@ internal sealed class PrefixedSecrets(IMeowsSecrets outer, string pageId) : IMeo
     public void Set(string name, string value) => outer.Set(Name(name), value);
 
     public void Forget(string name) => outer.Forget(Name(name));
+}
+
+/// <summary>
+/// The main plugin's notifications, with a page's conditions under keys of its own. Two pages
+/// that both say something is "due" each keep their own line, and one clearing its line leaves
+/// the other's up.
+/// </summary>
+internal sealed class PrefixedNotifications(IMeowsNotifications outer, string pageId) : IMeowsNotifications
+{
+    private string Key(string key) => $"{pageId}:{key}";
+
+    public void Post(NotificationSeverity severity, string title, string message = "", NotificationAction? action = null) =>
+        outer.Post(severity, title, message, action);
+
+    public void Post(NotificationSeverity severity, string title, string message, params NotificationAction[] actions) =>
+        outer.Post(severity, title, message, actions);
+
+    public void SetCondition(string key, NotificationSeverity severity, string title, string message = "", NotificationAction? action = null) =>
+        outer.SetCondition(Key(key), severity, title, message, action);
+
+    public void SetCondition(string key, NotificationSeverity severity, string title, string message, params NotificationAction[] actions) =>
+        outer.SetCondition(Key(key), severity, title, message, actions);
+
+    public void ClearCondition(string key) => outer.ClearCondition(Key(key));
 }
 
 /// <summary>

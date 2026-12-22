@@ -95,7 +95,7 @@ public partial class App : Application
             var viewModel = new MainWindowViewModel(
                 catalog, settings, log, notifications, background, text, preferences, store);
 
-            viewModel.Initialize();
+            viewModel.Initialize(pluginsLater: true);
 
             // The history rule, once now and daily from here on. Reads the preference each time,
             // so a change on the Settings tab takes effect at the next pass without a restart.
@@ -183,6 +183,11 @@ public partial class App : Application
             var startHidden = desktop.Args?.Contains(StartWithWindows.TrayArgument, StringComparer.OrdinalIgnoreCase) == true;
             if (!startHidden)
                 tray.Show();
+
+            // The window first, then the plugins, one at a time behind it. Posted rather than
+            // called, so the first frame is drawn before anything is loaded.
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = viewModel.StartPluginsAsync(),
+                Avalonia.Threading.DispatcherPriority.Background);
         }
 
         base.OnFrameworkInitializationCompleted();

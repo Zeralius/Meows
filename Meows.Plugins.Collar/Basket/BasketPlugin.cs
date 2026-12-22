@@ -6,7 +6,8 @@ using Meows.Plugins.Basket.Views;
 
 namespace Meows.Plugins.Basket;
 
-public sealed class BasketPlugin : IMeowsPlugin
+/// <summary>A page of Collar since 6.3.0, under its own id for its settings; not a plugin of its own.</summary>
+internal sealed class BasketPlugin : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.basket";

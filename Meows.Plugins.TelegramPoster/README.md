@@ -8,6 +8,9 @@ Since 6.1.0 it has two pages: **Groups and queues**, which is everything below, 
 merged. Perch was a plugin of its own until then; its settings now live under this plugin's folder,
 in `meows.perch`.
 
+Since 6.3.0 the third page is **[Portion](Portion/README.md)**, *Queue check*: what in the queues the
+bot would fail on, and the pictures made smaller that can be. Its settings are in `meows.portion`.
+
 The bot is public, so the setup panel prefills its URL. You can clone it from inside Meows
 without having the link to hand.
 
@@ -120,7 +123,7 @@ Every tile in the queue is weighed the way Portion weighs it, one file at a time
 thumbnails load, and a tile the bot would fail on carries a **WILL FAIL** badge; one the bot
 would post but not as expected, a long comic or one with files it skips, carries **NOTE**. The
 panel on the right says why, in the same words Portion uses, with two buttons under it: **Shrink
-with Portion** hands the file to Portion's tab, which is where shrinking lives, and **Hold it
+in Queue check** hands the file to Portion's page, which is where shrinking lives, and **Hold it
 back** moves it into the group's `Held_Back` folder beside `To_Send`, where the bot never looks.
 Nothing on this tab shrinks or deletes; it says, and it hands over.
 

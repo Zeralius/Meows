@@ -6,7 +6,8 @@ Walks every queue of the posting bot for what will fail at the moment it is sent
 will post but not the way it was meant to, before either happens at three in the morning. Then
 shrinks the pictures that can be shrunk.
 
-Plugin id `meows.portion`. Under **Posting bot**, beside Kibble, Perch and Telegram Poster.
+A page of [Telegram Poster](../README.md) since 6.3.0; it was a plugin of its own before. Its settings are in
+`%APPDATA%\Meows\plugins\meows.telegram-poster\meows.portion\`, and `meows.portion` still reaches it.
 
 ## What the bot will fail on
 
@@ -95,5 +96,5 @@ and the rule is told so. Portion's shrinks and holds are events a rule can wait 
 
 ## Settings
 
-`%APPDATA%\Meows\plugins\meows.portion\settings.json` holds the bot folder if it was chosen by
+`%APPDATA%\Meows\plugins\meows.telegram-poster\meows.portion\settings.json` holds the bot folder if it was chosen by
 hand. Nothing else is remembered; every open of the tab weighs again.

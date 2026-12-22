@@ -25,8 +25,8 @@
       </EmbeddedResource>
     </ItemGroup>
 
-    <!-- Perch is a page of this plugin now, with a plugin class the shell does not see; the
-         tests still build it on its own. -->
+    <!-- Perch and Portion are pages of this plugin now, with plugin classes the shell does not
+         see; the tests still build them on their own. -->
     <ItemGroup>
       <InternalsVisibleTo Include="Meows.Tests" />
     </ItemGroup>
@@ -36,6 +36,8 @@
            plugin folder would only invite a second, incompatible copy. -->
       <PackageReference Include="Avalonia" Version="12.1.4" ExcludeAssets="runtime" />
       <ProjectReference Include="..\Meows.Bot.Core\Meows.Bot.Core.csproj" />
+      <ProjectReference Include="..\Meows.Media\Meows.Media.csproj" />
+      <ProjectReference Include="..\Meows.Disk\Meows.Disk.csproj" />
       <ProjectReference Include="..\Meows.Plugins.Abstractions\Meows.Plugins.Abstractions.csproj"
                         Private="false"
                         ExcludeAssets="runtime" />

@@ -2,7 +2,8 @@
 
 Habit tracker: daily ticks, weekly targets, streaks with one miss forgiven.
 
-Plugin id `meows.naptime`.
+A page of [Collar](../README.md) since 6.3.0; it was a plugin of its own before. Its settings are in
+`%APPDATA%\Meows\plugins\meows.collar\meows.naptime\`, and `meows.naptime` still reaches it.
 
 ## What it does
 

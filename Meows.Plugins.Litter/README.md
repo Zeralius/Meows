@@ -14,6 +14,9 @@ were plugins of their own until then. Their settings now live under Litter's fol
 `meows.catnip` and `meows.mouser`, and their history lines are Litter's. Anything any page sends
 to the Recycle Bin can be put back from the History tab.
 
+Since 6.3.0 the bin itself is the fourth page: **[Scoop](Scoop/README.md)**, every drive's Recycle
+Bin in one list, put back one at a time or emptied per drive. Its settings are in `meows.scoop`.
+
 ## The two columns
 
 | | |

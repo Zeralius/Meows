@@ -6,7 +6,8 @@ namespace Meows.Tests;
 
 /// <summary>
 /// Plugins taken in as pages of another: Catnip and Mouser into Litter, Weigh-In into Chonk,
-/// Perch into Telegram Poster (6.1.0), Larder into Backlog (6.2.0). What was theirs carries over, an old copy of one is refused,
+/// Perch into Telegram Poster (6.1.0), Larder into Backlog (6.2.0), and in 6.3.0 Portion, Scoop,
+/// Carry, Screenshot, Basket and Naptime. What was theirs carries over, an old copy of one is refused,
 /// and a job keeps the name a scheduled task knows it by.
 /// </summary>
 public sealed class PluginMergeTests : IDisposable
@@ -32,7 +33,13 @@ public sealed class PluginMergeTests : IDisposable
         Assert.Equal("meows.chonk", map["meows.weighin"]);
         Assert.Equal("meows.telegram-poster", map["meows.perch"]);
         Assert.Equal("meows.backlog", map["meows.larder"]);
-        Assert.Equal(5, map.Count);
+        Assert.Equal("meows.telegram-poster", map["meows.portion"]);
+        Assert.Equal("meows.litter", map["meows.scoop"]);
+        Assert.Equal("meows.chonk", map["meows.carry"]);
+        Assert.Equal("meows.backlog", map["meows.screenshot"]);
+        Assert.Equal("meows.collar", map["meows.basket"]);
+        Assert.Equal("meows.collar", map["meows.naptime"]);
+        Assert.Equal(11, map.Count);
     }
 
     [Fact]
@@ -52,6 +59,68 @@ public sealed class PluginMergeTests : IDisposable
         var job = chonk.Plugin!.Jobs.Single(j => j.Id == "measure");
 
         Assert.Equal("weighin.measure", JobRunner.NameOf(chonk, job));
+    }
+
+    [Fact]
+    public void The_jobs_of_the_pages_taken_in_later_keep_their_names_too()
+    {
+        var names = Shipped().SelectMany(d => d.Plugin!.Jobs.Select(j => JobRunner.NameOf(d, j))).ToList();
+
+        Assert.Contains("basket.due", names);
+        Assert.Contains("screenshot.scan", names);
+    }
+
+    [Fact]
+    public void Two_pages_with_a_condition_of_the_same_name_each_keep_their_own()
+    {
+        var host = new FakeHost(Path.Combine(_root, "conditions"));
+        IMeowsNotifications main = ((IMeowsHost)host).Notifications;
+        var board = new NestedHost(host, "meows.basket").Notifications;
+
+        main.SetCondition("due", NotificationSeverity.Warning, "2 dates have passed");
+        board.SetCondition("due", NotificationSeverity.Info, "1 card is due");
+        Assert.Equal(["1 card is due", "2 dates have passed"], host.Conditions.Values.Order());
+
+        board.ClearCondition("due");
+        Assert.Equal(["2 dates have passed"], host.Conditions.Values);
+    }
+
+    [Avalonia.Headless.XUnit.AvaloniaFact]
+    public void A_handoff_to_a_pages_old_id_goes_to_that_page_and_one_to_the_plugin_to_the_first_that_takes_it()
+    {
+        var first = new Taker("meows.first");
+        var second = new Taker("meows.second");
+        using var model = (PagedViewModel)new Pair(first, second).CreateView(new FakeHost(Path.Combine(_root, "pair"))).DataContext!;
+        var folder = Handoff.Folder(_root);
+
+        model.Receive(folder);
+        Assert.Equal((1, 0), (first.Model.Taken, second.Model.Taken));
+
+        var page = model.PageFor("meows.second")!;
+        Assert.True(page.Accepts(folder));
+        page.Receive(folder);
+        Assert.Equal((1, 1), (first.Model.Taken, second.Model.Taken));
+        Assert.Equal("meows.second", model.Selected!.Plugin.Id);
+        Assert.Null(model.PageFor("meows.nobody"));
+    }
+
+    private sealed class Pair(IMeowsPlugin main, IMeowsPlugin page) : PagedPlugin(main, page);
+
+    private sealed class Taker(string id) : IMeowsPlugin
+    {
+        public TakerModel Model { get; } = new();
+        public string Id => id;
+        public string DisplayName => id;
+        public string Description => "";
+        public string? Icon => null;
+        public Avalonia.Controls.Control CreateView(IMeowsHost host) => new Avalonia.Controls.UserControl { DataContext = Model };
+    }
+
+    private sealed class TakerModel : IHandoffTarget
+    {
+        public int Taken { get; private set; }
+        public bool Accepts(Handoff handoff) => handoff.Verb == HandoffVerbs.Folder;
+        public void Receive(Handoff handoff) => Taken++;
     }
 
     [Fact]

@@ -12,6 +12,9 @@ plugin of its own until then; its readings now live under Chonk's folder, in `me
 job is still `Meows.exe --do weighin.measure`, and its "show me that folder" lands on the first
 page, which measures it. Chonk also takes a folder handed over by any other plugin now.
 
+Since 6.3.0 the third page is **[Carry](Carry/README.md)**: *Carry to another drive* on a folder
+here opens it there, ready to move to a drive with room. Its settings are in `meows.carry`.
+
 ## The three columns
 
 | | |

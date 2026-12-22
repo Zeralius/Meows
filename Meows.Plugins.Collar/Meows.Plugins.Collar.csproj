@@ -21,6 +21,12 @@
       </EmbeddedResource>
     </ItemGroup>
 
+    <!-- Basket and Naptime are pages of this plugin, with plugin classes the shell does not see;
+         the tests still build them on their own. -->
+    <ItemGroup>
+      <InternalsVisibleTo Include="Meows.Tests" />
+    </ItemGroup>
+
     <!-- Nothing but the contract. Collar holds a list of dates in its own settings file, so a
          dependency here would only be something else to stage into a release. -->
     <ItemGroup>
