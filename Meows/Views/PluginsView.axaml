@@ -262,15 +262,15 @@
             <TextBlock Foreground="{DynamicResource MeowsTextMuted}" FontSize="11" Text="{Binding ContractVersionText}" />
         </StackPanel>
 
-        <StackPanel DockPanel.Dock="Top"
-                    Orientation="Horizontal"
-                    Spacing="10"
-                    Margin="0,0,0,14">
+        <WrapPanel DockPanel.Dock="Top"
+                   ItemSpacing="10"
+                   LineSpacing="8"
+                   Margin="0,0,0,14">
             <Button Name="InstallButton" Content="{m:Tr plugins.install}" ToolTip.Tip="{m:Tr plugins.install.hint}" />
             <Button Name="SharedButton" Content="{m:Tr plugins.shared.install}" />
             <Button Content="{m:Tr plugins.rescan}" Command="{Binding RescanCommand}" />
             <Button Content="{m:Tr plugins.open}" Command="{Binding OpenPluginsFolderCommand}" />
-        </StackPanel>
+        </WrapPanel>
 
         <Border DockPanel.Dock="Top"
                 Background="{DynamicResource MeowsInfo}"

@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Tongue.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Tongue.Views.TongueView"
+             x:DataType="vm:TongueViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsCard}"
+                BorderBrush="{DynamicResource MeowsLineSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{m:Tr tongue.look}" Command="{Binding LookCommand}" VerticalAlignment="Center" />
+                </Grid>
+                <TextBox Text="{Binding Query}" PlaceholderText="{m:Tr tongue.search.hint}" AutomationProperties.Name="{m:Tr tongue.search}" />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsDanger}"
+                BorderBrush="{DynamicResource MeowsDangerLine}"
+                BorderThickness="0,0,0,1"
+                Padding="14,8"
+                IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,4,360">
+
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Margin="18,8,14,0" Classes="label" Text="{Binding FoundText}" IsVisible="{Binding !IsEmpty}" />
+                <Panel>
+                    <StackPanel Margin="14,12" Spacing="10" IsVisible="{Binding IsEmpty}">
+                        <TextBlock Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap" Text="{Binding EmptyText}" />
+                        <Button Content="{m:Tr tongue.folder.screenshots}" Command="{Binding AddScreenshotsCommand}" IsVisible="{Binding CanAddScreenshots}" />
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" Margin="8" Background="Transparent" IsVisible="{Binding !IsEmpty}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HitViewModel">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Snippet}" FontSize="12" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Where}" Classes="label" TextTrimming="PathSegmentEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Panel>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Background="{DynamicResource MeowsRaised}" ResizeDirection="Columns" />
+
+            <Border Grid.Column="2" Classes="panel" BorderThickness="1,0,0,0">
+                <ScrollViewer>
+                    <StackPanel Margin="14,12" Spacing="18">
+                        <StackPanel Spacing="8" IsVisible="{Binding HasSelected}">
+                            <Image Source="{Binding Preview}" MaxHeight="260" Stretch="Uniform" StretchDirection="DownOnly" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{m:Tr tongue.open}" Command="{Binding OpenCommand}" FontSize="11" />
+                                <Button Content="{m:Tr tongue.reveal}" Command="{Binding RevealCommand}" FontSize="11" />
+                            </StackPanel>
+                            <TextBlock Classes="section" Text="{m:Tr tongue.read}" />
+                            <TextBox Text="{Binding SelectedText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                     MaxHeight="220" FontSize="12" AutomationProperties.Name="{m:Tr tongue.read}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="section" Text="{m:Tr tongue.folders}" />
+                            <ItemsControl ItemsSource="{Binding Folders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                                            <TextBlock Text="{Binding}" FontSize="12" TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="1" Content="{m:Tr tongue.folder.remove}" FontSize="11"
+                                                    Command="{Binding $parent[UserControl].((vm:TongueViewModel)DataContext).RemoveFolderCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="{m:Tr tongue.folder.add}" Command="{Binding AddFolderCommand}" />
+                            <Button Content="{m:Tr tongue.folder.screenshots}" Command="{Binding AddScreenshotsCommand}" IsVisible="{Binding CanAddScreenshots}" FontSize="11" />
+                            <TextBlock Classes="label" Text="{m:Tr tongue.why}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+
+</UserControl>

@@ -38,7 +38,7 @@
   "tin.column.unnamed": "(no heading)",
   "tin.columns.title": "Which column is which. Corrected once, remembered for every export with the same heading line.",
   "tin.currency": "Currency",
-  "tin.description": "Reads the CSV exports your bank already hands out and says what is recurring, what quietly went up, and what is still going out for something you stopped using.",
+  "tin.description": "Reads the statements your bank hands out, CSV or PDF, and says what is recurring, what quietly went up, and what is still going out for something you stopped using. They are read on this PC and sent nowhere.",
   "tin.dialog.folder": "Which folder holds your bank exports",
   "tin.due": "Next around {0}",
   "tin.empty": "Nothing repeating found. Either the exports do not go back far enough, or a filter on the left is hiding everything. Three charges at a steady interval are needed before something counts as recurring.",

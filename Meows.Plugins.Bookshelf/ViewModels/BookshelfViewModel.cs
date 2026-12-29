@@ -481,8 +481,8 @@ public sealed class BookshelfViewModel : ObservableObject, IDisposable, ISearcha
             return;
         }
 
-        var (copied, skipped) = await Task.Run(() => Library.Stage(paths, _settings.StagingFolder!));
-        ErrorMessage = null;
+        var (copied, skipped, failed) = await Task.Run(() => Library.Stage(paths, _settings.StagingFolder!));
+        ErrorMessage = failed == 0 ? null : _host.Text.Format("bookshelf.error.staging", failed);
         _host.Store.Record("sent", _host.Text.Format("bookshelf.records.sent", copied));
         Status = _host.Text.Format("bookshelf.status.staged", copied, skipped);
     }
@@ -520,10 +520,11 @@ public sealed class BookshelfViewModel : ObservableObject, IDisposable, ISearcha
         if (paths.Count == 0)
             throw new ActionDeclinedException(_host.Text["bookshelf.status.nounfinished"]);
 
-        var (copied, _) = Library.Stage(paths, _settings.StagingFolder!);
+        var (copied, skipped, failed) = Library.Stage(paths, _settings.StagingFolder!);
         _host.Store.Record("sent", _host.Text.Format("bookshelf.records.sent", copied));
 
-        return Task.FromResult(_host.Text.Format("bookshelf.status.staged", copied, paths.Count - copied));
+        var said = _host.Text.Format("bookshelf.status.staged", copied, skipped);
+        return Task.FromResult(failed == 0 ? said : said + " " + _host.Text.Format("bookshelf.error.staging", failed));
     }
 
     public bool Accepts(Handoff handoff) =>

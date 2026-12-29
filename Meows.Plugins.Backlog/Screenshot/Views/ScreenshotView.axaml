@@ -108,40 +108,40 @@
                     BorderBrush="{DynamicResource MeowsLineSoft}"
                     BorderThickness="1,0,0,0">
                 <Panel>
-                    <TextBlock Text="{m:Tr screenshot.pickone}"
-                               Classes="label"
-                               Margin="16"
-                               TextWrapping="Wrap"
-                               VerticalAlignment="Top"
-                               IsVisible="{Binding !HasSelection}" />
-
-                    <ScrollViewer IsVisible="{Binding HasSelection}">
+                    <ScrollViewer>
                         <StackPanel Margin="16" Spacing="12">
 
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="section" Text="{m:Tr screenshot.field.shot}" />
-                                <TextBlock Text="{Binding Selected.Name}"
-                                           FontWeight="SemiBold"
-                                           TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Selected.Group}" Classes="label" />
-                                <TextBlock Text="{Binding Selected.TakenText}" Classes="label" />
-                                <TextBlock Text="{Binding Selected.SizeText}" Classes="label" />
-                            </StackPanel>
+                            <TextBlock Text="{m:Tr screenshot.pickone}"
+                                       Classes="label"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasSelection}" />
 
-                            <CheckBox Content="{m:Tr screenshot.keep}"
-                                      IsChecked="{Binding Selected.Kept}" />
+                            <StackPanel Spacing="12" IsVisible="{Binding HasSelection}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="section" Text="{m:Tr screenshot.field.shot}" />
+                                    <TextBlock Text="{Binding Selected.Name}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Selected.Group}" Classes="label" />
+                                    <TextBlock Text="{Binding Selected.TakenText}" Classes="label" />
+                                    <TextBlock Text="{Binding Selected.SizeText}" Classes="label" />
+                                </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="{m:Tr screenshot.open}"
-                                        Command="{Binding OpenCommand}"
-                                        FontSize="11" />
-                                <Button Content="{m:Tr screenshot.reveal}"
-                                        Command="{Binding RevealCommand}"
-                                        FontSize="11" />
-                                <Button Content="{m:Tr screenshot.recycle.one}"
-                                        Command="{Binding RecycleOneCommand}"
-                                        Classes="danger"
-                                        FontSize="11" />
+                                <CheckBox Content="{m:Tr screenshot.keep}"
+                                          IsChecked="{Binding Selected.Kept}" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{m:Tr screenshot.open}"
+                                            Command="{Binding OpenCommand}"
+                                            FontSize="11" />
+                                    <Button Content="{m:Tr screenshot.reveal}"
+                                            Command="{Binding RevealCommand}"
+                                            FontSize="11" />
+                                    <Button Content="{m:Tr screenshot.recycle.one}"
+                                            Command="{Binding RecycleOneCommand}"
+                                            Classes="danger"
+                                            FontSize="11" />
+                                </StackPanel>
                             </StackPanel>
 
                             <Border Background="{DynamicResource MeowsLineSoft}" Height="1" Margin="0,4" />

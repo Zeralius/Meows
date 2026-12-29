@@ -15,7 +15,8 @@ winget, netsh and PowerShell.
 
 - **Programs.** The uninstall registry, both hives and both views, which is the list Windows
   shows under Apps, minus updates and system components. Then winget, Chocolatey and Scoop are
-  asked what they have, where they are installed. winget's list is the registry list with ids
+  asked what they have, where they are installed (winget only after its source's terms are
+  accepted, which Meows does for it). winget's list is the registry list with ids
   beside it, so a row whose name winget also shows is matched *sure*; a name that only matches
   once the version and the "(x64)" are stripped, or a Chocolatey or Scoop slug that matches the
   flattened name or its first word, is *likely; check the id*. A game a launcher installed,

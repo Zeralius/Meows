@@ -331,6 +331,7 @@ public static class Appearance
     {
         if (Application.Current is not { } app)
             return;
+        SelectedRows.Watch();
         _watchedPreferences = preferences;
         if (!ReferenceEquals(_watchedApp, app))
         {
@@ -408,6 +409,7 @@ public static class Appearance
         var overrideAccent = NormaliseAccent(preferences.Accent);
         var selectedAccent = scheme == OriginalScheme ? overrideAccent : Resolve(preferences, app.ActualThemeVariant == ThemeVariant.Dark).Accent;
         ApplyAccent(selectedAccent);
+        SelectedRows.Again();
     }
 
     public static IReadOnlyList<string> PaletteKeys() =>

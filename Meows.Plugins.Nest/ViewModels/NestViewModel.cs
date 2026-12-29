@@ -89,6 +89,8 @@ public sealed class PlaceViewModel(NestPlace place, bool isOn, Action<PlaceViewM
             if (!standing.HasCopy)
                 return MeowsText.Current["nest.standing.never"];
             var ago = when is { } w ? NestViewModel.Ago(w.ToLocalTime(), DateTime.Now) : "";
+            if (standing.Unread > 0)
+                return MeowsText.Current.Format("nest.standing.unread", standing.Unread, standing.Changed);
             return standing.Changed == 0
                 ? MeowsText.Current.Format("nest.standing.uptodate", ago)
                 : MeowsText.Current.Format("nest.standing.changed", standing.Changed, FolderSize.Humanise(standing.ChangedBytes), ago);
@@ -215,7 +217,7 @@ public sealed class NestViewModel : ObservableObject, IDisposable, ISearchable, 
         {
             var measured = Places.Where(p => p.IsOn && p.Measure is not null).ToList();
             if (measured.Count == 0)
-                return _host.Text["nest.total.none"];
+                return _host.Text[Places.Any(p => p.IsOn) ? "nest.place.measuring" : "nest.total.none"];
             return _host.Text.Format("nest.total", FolderSize.Humanise(measured.Sum(p => p.Measure!.Bytes)),
                 measured.Sum(p => p.Measure!.Files), measured.Count);
         }

@@ -74,12 +74,9 @@ public static class Spending
     public static Rhythm Monthly(IReadOnlyList<Charge> charges, DateTime now, bool incoming,
         Func<Charge, string>? accountOf = null)
     {
-        var wanted = charges.Where(c => incoming ? c.Amount > 0 : c.Amount < 0).ToList();
-        if (wanted.Count == 0)
-            return new Rhythm(0, 0, 0);
-
-        if (accountOf is not null)
-            wanted = WithoutInternalTransfers(wanted, accountOf);
+        // Before one direction is picked: a transfer is only recognised by having both its sides.
+        var counted = accountOf is null ? charges : WithoutInternalTransfers(charges, accountOf);
+        var wanted = counted.Where(c => incoming ? c.Amount > 0 : c.Amount < 0).ToList();
         if (wanted.Count == 0)
             return new Rhythm(0, 0, 0);
 

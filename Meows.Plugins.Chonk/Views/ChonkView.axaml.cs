@@ -14,6 +14,13 @@ public partial class ChonkView : UserControl, IDisposable
 
         var list = this.FindControl<ListBox>("EntryList")!;
         list.DoubleTapped += OnRowActivated;
+        list.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || Model is not { Selected: { CanDrillInto: true } row } model)
+                return;
+            model.OpenCommand.Execute(row);
+            e.Handled = true;
+        };
 
         // Hooked on the visual tree, where TopLevel actually exists. Escape has to work
         // wherever focus happens to be, which is the one thing a confirmation must not depend on.

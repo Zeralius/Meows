@@ -94,7 +94,14 @@ public sealed class CatnipViewModel : ObservableObject, IDisposable, ISearchable
         RemoveRootCommand = new RelayCommand(RemoveRoot, () => SelectedRoot is not null);
         OpenCommand = new RelayCommand(() => Open(Selected), () => Selected is not null);
         RevealCommand = new RelayCommand(() => Reveal(Selected), () => Selected is not null);
-        RecycleCommand = new RelayCommand(() => _ = RecycleAsync(), () => Chosen.Count > 0 && !IsScanning);
+        RecycleCommand = new RelayCommand(() => Asking = Chosen.ToList(), () => Chosen.Count > 0 && !IsScanning);
+        ConfirmRecycleCommand = new RelayCommand(() =>
+        {
+            var asked = Asking;
+            Asking = [];
+            _ = RecycleAsync(asked);
+        });
+        CancelRecycleCommand = new RelayCommand(() => Asking = []);
         AskPurrgeCommand = new RelayCommand(AskPurrge, () => Chosen.Count > 0 && CanReachPurrge);
 
         // Several rows at once: the list is long and binning them one at a time is a chore.
@@ -136,7 +143,35 @@ public sealed class CatnipViewModel : ObservableObject, IDisposable, ISearchable
 
     public RelayCommand RevealCommand { get; }
 
+    /// <summary>Asks first; <see cref="ConfirmRecycleCommand"/> does it.</summary>
     public RelayCommand RecycleCommand { get; }
+
+    public RelayCommand ConfirmRecycleCommand { get; }
+
+    public RelayCommand CancelRecycleCommand { get; }
+
+    private IReadOnlyList<NeglectedViewModel> _asking = [];
+
+    /// <summary>What the question on screen is about, fixed when it was asked.</summary>
+    private IReadOnlyList<NeglectedViewModel> Asking
+    {
+        get => _asking;
+        set
+        {
+            _asking = value;
+            OnPropertyChanged(nameof(IsAsking));
+            OnPropertyChanged(nameof(ConfirmPrompt));
+        }
+    }
+
+    public bool IsAsking => _asking.Count > 0;
+
+    public string ConfirmPrompt => _asking.Count switch
+    {
+        0 => "",
+        1 => _host.Text.Format("catnip.confirm.one", _asking[0].Name, _asking[0].SizeText),
+        _ => _host.Text.Format("catnip.confirm", _asking.Count, Neglect.Humanise(_asking.Sum(f => f.File.Size))),
+    };
 
     /// <summary>
     /// Windows is not recording when files are opened, so every age here is really the age of
@@ -204,7 +239,8 @@ public sealed class CatnipViewModel : ObservableObject, IDisposable, ISearchable
         }
     }
 
-    public bool IsEmpty => Files.Count == 0;
+    /// <summary>Looked, and nothing matches. Before a look there is nothing to say yet.</summary>
+    public bool IsEmpty => HasScanned && Files.Count == 0;
 
     public bool HasScanned => _report is not null;
 
@@ -442,9 +478,8 @@ public sealed class CatnipViewModel : ObservableObject, IDisposable, ISearchable
     }
 
     /// <summary>Everything picked, to the Recycle Bin in one go, a History line each.</summary>
-    private async Task RecycleAsync()
+    private async Task RecycleAsync(IReadOnlyList<NeglectedViewModel> all)
     {
-        var all = Chosen.ToList();
         if (all.Count == 0)
             return;
         var outcome = await Task.Run(() => RecycleBin.Send(all.Select(f => f.Path).ToList()));

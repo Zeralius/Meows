@@ -13,6 +13,7 @@
   "pantry.expiry.today": "{0}, today",
   "pantry.expiry.tomorrow": "{0}, tomorrow",
   "pantry.field.body.hint": "Ingredients, steps, markdown ok…",
+  "pantry.field.expires": "Use by",
   "pantry.field.minutes.hint": "Minutes",
   "pantry.field.recipe": "RECIPE",
   "pantry.field.stock": "RUNNING OUT",

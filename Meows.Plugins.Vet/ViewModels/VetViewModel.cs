@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Threading;
 using Meows.Plugins.Abstractions;
 using Meows.Plugins.Vet.Services;
 
@@ -66,6 +67,7 @@ public sealed class VetViewModel : ObservableObject, IDisposable, ISearchable, I
     private readonly IMeowsHost _host;
     private readonly VetSettings _settings;
     private readonly LanguageWatch _language;
+    private readonly IBackgroundTask _watch;
 
     private DriveViewModel? _selected;
     private List<DriveRow> _drives = [];
@@ -90,6 +92,13 @@ public sealed class VetViewModel : ObservableObject, IDisposable, ISearchable, I
         _language = new LanguageWatch(Retranslate);
 
         CheckupNow();
+
+        // A drive fills and a backup ages while the window sits in the tray for weeks.
+        _watch = host.Background.Schedule(host.Text["vet.task"], TimeSpan.FromHours(6), async context =>
+        {
+            if (!context.Token.IsCancellationRequested)
+                await Dispatcher.UIThread.InvokeAsync(CheckupNow);
+        }, runImmediately: false);
     }
 
     /// <summary>Dates as the window's language writes them, not as the machine does.</summary>
@@ -236,7 +245,9 @@ public sealed class VetViewModel : ObservableObject, IDisposable, ISearchable, I
 
         _host.Notifications.SetCondition(HealthKey, NotificationSeverity.Warning,
             _host.Text["vet.notify"], string.Join(", ", judged.Parts.Take(3)),
-            new NotificationAction(_host.Text["vet.notify.recheck"], CheckupNow));
+            summary.LowDrives.FirstOrDefault() is { } full && _host.Handoff.CanReach(KnownPlugins.Chonk)
+                ? new NotificationAction(_host.Text["vet.notify.room"], () => _host.Handoff.Send(KnownPlugins.Chonk, Handoff.Folder(full)))
+                : new NotificationAction(_host.Text["vet.notify.recheck"], CheckupNow));
     }
 
     private void ClearBackup()
@@ -282,7 +293,11 @@ public sealed class VetViewModel : ObservableObject, IDisposable, ISearchable, I
         return hits;
     }
 
-    public void Dispose() => _language.Dispose();
+    public void Dispose()
+    {
+        _watch.Cancel();
+        _language.Dispose();
+    }
 
     // ---- picking folders by hand, through the host's dialogs rather than a TopLevel of our own ----
 

@@ -181,6 +181,56 @@ public sealed class CarryTests : IDisposable
         Assert.False(Directory.Exists(plan.Target));
     }
 
+    /// <summary>Says each file as it is copied, at once and on the copying thread.</summary>
+    private sealed class DuringCopy(Action then) : IProgress<CarryProgress>
+    {
+        private bool _done;
+
+        public void Report(CarryProgress value)
+        {
+            if (_done || !value.Current.EndsWith("a.mp4", StringComparison.Ordinal))
+                return;
+            _done = true;
+            then();
+        }
+    }
+
+    [Fact]
+    public void What_was_saved_while_it_came_back_is_not_deleted_with_the_carried_copy()
+    {
+        var videos = Videos();
+        var plan = FolderMove.Plan(videos, _d, p => Drives(p));
+        Assert.True(FolderMove.Carry(plan, null, CancellationToken.None).Done);
+
+        // A game saving through the junction, after that file had already been copied home.
+        var back = FolderMove.BringBack(videos, new DuringCopy(() => File.WriteAllText(Path.Combine(videos, "a.mp4"), "the newest save")),
+            CancellationToken.None, p => Drives(p));
+
+        Assert.False(back.Done);
+        Assert.Equal("changed", back.Failure);
+        Assert.Equal("the newest save", File.ReadAllText(Path.Combine(videos, "a.mp4")));
+        Assert.Equal(plan.Target, FolderMove.LinkTarget(videos));
+        Assert.Equal(2, Directory.GetFileSystemEntries(Path.GetDirectoryName(videos)!).Length + Directory.GetFileSystemEntries(Path.GetDirectoryName(plan.Target)!).Length);
+
+        // And once nothing is writing any more, it comes back whole.
+        Assert.True(FolderMove.BringBack(videos, null, CancellationToken.None, p => Drives(p)).Done);
+        Assert.Equal("the newest save", File.ReadAllText(Path.Combine(videos, "a.mp4")));
+    }
+
+    [Fact]
+    public void A_file_still_open_stops_the_way_back_and_leaves_everything_as_it_was()
+    {
+        var videos = Videos();
+        var plan = FolderMove.Plan(videos, _d, p => Drives(p));
+        Assert.True(FolderMove.Carry(plan, null, CancellationToken.None).Done);
+
+        using (File.Open(Path.Combine(videos, "clips", "b.txt"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            Assert.Equal("inuse", FolderMove.BringBack(videos, null, CancellationToken.None, p => Drives(p)).Failure);
+
+        Assert.Equal(plan.Target, FolderMove.LinkTarget(videos));
+        Assert.Equal("hello", File.ReadAllText(Path.Combine(videos, "clips", "b.txt")));
+    }
+
     [Fact]
     public void The_tab_records_what_it_carried_and_says_when_a_junction_leads_nowhere()
     {

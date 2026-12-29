@@ -268,32 +268,37 @@ public static class Library
 
     /// <summary>
     /// Copies books into the staging folder for the ereader: what is already there under the
-    /// same name and size is left alone, the rest is copied over. Nothing is ever moved.
+    /// same name and size is left alone, and a different book by the same name is never replaced:
+    /// the new one becomes "book (2).epub". Nothing is ever moved.
     /// </summary>
-    public static (int Copied, int Skipped) Stage(IReadOnlyList<string> paths, string stagingFolder)
+    public static (int Copied, int Skipped, int Failed) Stage(IReadOnlyList<string> paths, string stagingFolder)
     {
         var copied = 0;
         var skipped = 0;
+        var failed = 0;
         foreach (var path in paths)
         {
             try
             {
+                var length = new FileInfo(path).Length;
                 var target = Path.Combine(stagingFolder, Path.GetFileName(path));
-                if (File.Exists(target) && new FileInfo(target).Length == new FileInfo(path).Length)
+                for (var n = 2; File.Exists(target) && new FileInfo(target).Length != length; n++)
+                    target = Path.Combine(stagingFolder, $"{Path.GetFileNameWithoutExtension(path)} ({n}){Path.GetExtension(path)}");
+                if (File.Exists(target))
                 {
                     skipped++;
                     continue;
                 }
                 Directory.CreateDirectory(stagingFolder);
-                File.Copy(path, target, overwrite: true);
+                File.Copy(path, target);
                 copied++;
             }
             catch (Exception)
             {
-                skipped++;
+                failed++;
             }
         }
-        return (copied, skipped);
+        return (copied, skipped, failed);
     }
 
     public static BookSummary Summarise(IReadOnlyList<Book> books, DateTime scannedUtc)

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+        <OutputPath Condition="'$(Configuration)' == 'Debug'">$(MSBuildThisFileDirectory)..\plugins\Meows.Plugins.Tongue\</OutputPath>
+        <OutputPath Condition="'$(Configuration)' != 'Debug'">$(MSBuildThisFileDirectory)bin\$(Configuration)\</OutputPath>
+    </PropertyGroup>
+
+    <!-- One file per language. WithCulture and LogicalName are both load bearing: MSBuild reads
+         the middle of Strings.de.json as a culture and would otherwise file it under a de
+         satellite assembly, where the shell never looks. -->
+    <ItemGroup>
+      <EmbeddedResource Include="Strings\Strings.*.json">
+        <WithCulture>false</WithCulture>
+        <LogicalName>$(AssemblyName).Strings.%(Filename)%(Extension)</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+
+    <!-- Avalonia and the contract come from the shell, so neither is copied: the plugin
+         folder holds only what is its own. Add Meows.Disk, Meows.Media or Meows.Bot.Core
+         as plain ProjectReferences if it needs them; those do get copied. -->
+    <ItemGroup>
+      <PackageReference Include="Avalonia" Version="12.1.4" ExcludeAssets="runtime" />
+      <ProjectReference Include="..\Meows.Disk\Meows.Disk.csproj" />
+      <ProjectReference Include="..\Meows.Plugins.Abstractions\Meows.Plugins.Abstractions.csproj"
+                        Private="false"
+                        ExcludeAssets="runtime" />
+    </ItemGroup>
+
+    <!-- Windows' own text recognition and PDF drawing. Named by hand rather than through a
+         net10.0-windows target, which would make the whole test project a Windows one. Compiling
+         it ahead of time would triple its 25 MB for a handful of calls. -->
+    <PropertyGroup>
+      <WindowsSdkVersion>10.0.19041.57</WindowsSdkVersion>
+      <!-- Without its 13 MB of documentation. -->
+      <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+      <WindowsSdkLib>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref\$(WindowsSdkVersion)\lib\net8.0\</WindowsSdkLib>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(WindowsSdkVersion)]" />
+      <Reference Include="Microsoft.Windows.SDK.NET" HintPath="$(WindowsSdkLib)Microsoft.Windows.SDK.NET.dll" />
+      <Reference Include="WinRT.Runtime" HintPath="$(WindowsSdkLib)WinRT.Runtime.dll" />
+      <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+      <PublishReadyToRunExclude Include="WinRT.Runtime.dll" />
+    </ItemGroup>
+
+</Project>

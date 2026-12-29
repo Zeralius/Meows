@@ -5,6 +5,9 @@ public sealed record CsvTable(char Delimiter, IReadOnlyList<string> Header, IRea
 {
     public static CsvTable Empty { get; } = new(';', [], []);
 
+    /// <summary>What the bank wrote above the header: very often the account the file is about.</summary>
+    public IReadOnlyList<string> Preamble { get; init; } = [];
+
     /// <summary>
     /// The header, lower cased and joined. Two exports from the same bank share it and an export
     /// from a different one does not, which makes it the key a saved column mapping hangs on.
@@ -43,7 +46,10 @@ public static class Csv
             .Where(r => r.Length == width && r.Any(c => c.Trim().Length > 0))
             .ToList();
 
-        return new CsvTable(delimiter, rows[header], body);
+        return new CsvTable(delimiter, rows[header], body)
+        {
+            Preamble = rows.Take(header).Select(r => string.Join(" ", r)).ToList(),
+        };
     }
 
     public static CsvTable ReadFile(string path) => Read(ReadAllText(path));

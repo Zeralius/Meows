@@ -144,7 +144,7 @@ public static class MoltCatalog
             foreach (var file in root.EnumerateFiles())
             {
                 token.ThrowIfCancellationRequested();
-                if (file.LastWriteTime >= cutoff)
+                if (IsNewer(file, cutoff))
                     continue;
 
                 long length = 0;
@@ -161,7 +161,7 @@ public static class MoltCatalog
             foreach (var folder in FolderWalk.Into(root, skipSystemFolders: false))
             {
                 token.ThrowIfCancellationRequested();
-                if (folder.LastWriteTime >= cutoff)
+                if (TouchedSince(folder, cutoff, token))
                     continue;
 
                 entry.Add(folder.FullName, FolderSize.Of(folder));
@@ -176,6 +176,43 @@ public static class MoltCatalog
         }
 
         return entry;
+    }
+
+    /// <summary>Written or put here since. A file unpacked today keeps an old write date, and belongs to whatever unpacked it.</summary>
+    private static bool IsNewer(FileSystemInfo entry, DateTime cutoff) =>
+        entry.LastWriteTime >= cutoff || entry.CreationTime >= cutoff;
+
+    /// <summary>
+    /// Whether anything at any depth was touched since. A folder's own date only moves when
+    /// something directly in it is added or removed, so a file written deeper down, or written
+    /// over, does not show there. What cannot be looked into counts as touched and is left alone.
+    /// </summary>
+    private static bool TouchedSince(DirectoryInfo folder, DateTime cutoff, CancellationToken token)
+    {
+        var pending = new Stack<DirectoryInfo>();
+        pending.Push(folder);
+        try
+        {
+            while (pending.Count > 0)
+            {
+                token.ThrowIfCancellationRequested();
+                var current = pending.Pop();
+                if (IsNewer(current, cutoff))
+                    return true;
+                foreach (var entry in current.EnumerateFileSystemInfos())
+                {
+                    if (IsNewer(entry, cutoff))
+                        return true;
+                    if (entry is DirectoryInfo child && !child.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                        pending.Push(child);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return true;
+        }
+        return false;
     }
 
     /// <summary>A cache that is simply one folder: take everything inside, keep the folder.</summary>

@@ -34,11 +34,12 @@ to install.
 | **[Backlog](Meows.Plugins.Backlog/README.md)** | Games, in three pages: which to play next, with ratings and a picker; [Larder](Meows.Plugins.Backlog/Larder/README.md), every installed Steam game with its size, when it was last played and which library it is in, the never-touched largest first; and [Screenshot](Meows.Plugins.Backlog/Screenshot/README.md), game screenshots by game, duplicates out and best-of picks to Scruff |
 | **[Pantry](Meows.Plugins.Pantry/README.md)** | Recipe box with expiry dates and a weekly cooking plan |
 | **[Bookshelf](Meows.Plugins.Bookshelf/README.md)** | Ebook library: dedupe by content, unfinished first, staging for the ereader |
-| **[Vet](Meows.Plugins.Vet/README.md)** | Family PC health: disk room, reboot needed, backup age, diagnostic zip |
+| **[Vet](Meows.Plugins.Vet/README.md)** | PC health, in two pages: disk room, reboot needed, backup age and a diagnostic zip; [Bristle](Meows.Plugins.Vet/Bristle/README.md), what each drive says about its own health and whether it is getting worse |
 | **[Stash](Meows.Plugins.Stash/README.md)** | Asset library: searches every model, sound, font and texture in a collected folder, inside the archives too, shows the licence, and copies a file into a project with the licence line written |
 | **[Scent](Meows.Plugins.Scent/README.md)** | Programs, in three pages: what is installed with its measured size, when it was last opened and whether it has an update; [Burrow](Meows.Plugins.Scent/Burrow/README.md), the folders removed programs left behind; and [Flap](Meows.Plugins.Scent/Flap/README.md), what starts with Windows, who signed it, and a switch |
 | **[Catwalk](Meows.Plugins.Catwalk/README.md)** | Release desk: how far each game is from its release, what its licence list and store pictures are missing, and the questions its agents have, answered from here |
 | **[Prowl](Meows.Plugins.Prowl/README.md)** | Server watch: whether your servers and websites answer and when their certificates run out, with a warning for as long as something is down |
+| **[Tongue](Meows.Plugins.Tongue/README.md)** | Finds pictures, screenshots and scans by the words in them, read on this PC with the text recognition Windows has built in |
 | **[Kibble](Meows.Plugins.Kibble/README.md)** | Sorts a folder of new material into queues, one key press at a time, and can bundle a pick into a comic |
 | **[Telegram Poster](Meows.Plugins.TelegramPoster/README.md)** | Drives a [Telegram posting bot](https://github.com/Zeralius/telegram-posting-bot): its groups, queues and schedule, including slowing a group down so a short queue lasts; on its second page, [Perch](Meows.Plugins.TelegramPoster/Perch/README.md), one timeline of what it will send and when, every group merged; on its third, [Portion](Meows.Plugins.TelegramPoster/Portion/README.md), what the bot will fail on in every queue before it fails at night, with the pictures that can be shrunk shrunk |
 
@@ -99,7 +100,7 @@ one plugin honestly is worse than none.
 **Tabs come in groups.** Each group is a coloured chip on the strip with its tabs after it, and
 clicking the chip shuts the group behind it, which is what keeps twenty-odd tabs on one row. The
 groups are the same ones the Plugins tab has always used, the category each plugin declares for
-itself, so a fresh install is already sorted: the disk tools together, the three built around the
+itself, so a fresh install is already sorted: the disk tools together, the two built around the
 posting bot together, Meows' own tabs under one chip. Home is never in a group and always first.
 
 **Drag a tab** anywhere on the strip: a line shows which side of what it would land on, and
@@ -134,14 +135,14 @@ over. What came back arrives as one notification, with the tab a click away.
 Starting `Meows.exe` while one is already running does not start a second: the one that is
 running shows its window and the second start ends.
 
-The cards sit under headings a plugin picks for itself, so the disk tools are together and the three
+The cards sit under headings a plugin picks for itself, so the disk tools are together and the two
 built around the posting bot are together. A search box over them finds one by either name or
 its description. **Install plugin…** on that tab takes a plugin
 someone else built, as a zip, or drop the zip on the tab; its card then says who made it and
 offers **Uninstall**, and once a day Meows looks at the plugin's repository for a newer release
 and offers that on the card too. **Open plugins folder** takes you to where they are read from.
 **Personas** name the plugins that are on now — Work, Table, a quiet weekend — and switch the
-whole set with one pick, on that tab or in the bottom bar. Five come ready-made, Gamer, Game
+whole set with one pick, on that tab or in the bottom bar. Six come ready-made, PC care, Gamer, Game
 master, Household, Creator and Developer, and are yours to change or delete like any other;
 **Add ready-made** brings back the ones that are missing. A card's **Share…** bundles what
 that plugin keeps into one file for someone; **Install shared…** (or a dropped

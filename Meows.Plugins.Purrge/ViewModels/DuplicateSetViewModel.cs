@@ -113,9 +113,15 @@ public sealed class DuplicateSetViewModel : ObservableObject, IDisposable
 
     public int Count => Files.Count;
 
-    public string Header => $"{Files.Count} copies · {Format(Size)} each";
+    public string Header => MeowsText.Current.Format("purrge.set.header", Files.Count, Format(Size));
 
-    public string SubHeader => $"{Format(RedundantBytes)} recoverable";
+    public string SubHeader => MeowsText.Current.Format("purrge.set.recoverable", Format(RedundantBytes));
+
+    internal void Reread()
+    {
+        OnPropertyChanged(nameof(Header));
+        OnPropertyChanged(nameof(SubHeader));
+    }
 
     /// <summary>The one that survives Keep oldest, going by the chosen timestamp.</summary>
     public DuplicateFileViewModel? Oldest(AgeBasis basis) =>

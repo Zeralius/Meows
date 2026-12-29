@@ -29,6 +29,28 @@ public sealed class WeighInTests : IDisposable
         new(root, 1000 * GB, 1000 * GB - used, folders.Select(f => new FolderReading(f.Path, f.Size)).ToList());
 
     [Fact]
+    public void Two_PCs_on_one_stick_keep_a_history_each()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "meows-two-pcs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var day = new DateTime(2026, 9, 1);
+            foreach (var (pc, used) in new[] { ("MINE", 100L), ("THEIRS", 900L) })
+                for (var i = 0; i < 3; i++)
+                    Readings.Save(folder, new Reading(day.AddDays(i), [Drive(@"C:\", used)], Machine: pc));
+
+            Assert.Equal(3, Readings.Load(folder, "MINE").Count);
+            Assert.All(Readings.Load(folder, "MINE"), r => Assert.Equal("MINE", r.Machine));
+            Assert.Equal(2, Readings.Prune(folder, 2));
+            Assert.Equal(2, Readings.Load(folder, "THEIRS").Count);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_reading_keeps_folder_totals_to_the_depth_and_no_files()
     {
         var drive = Folder("drive");

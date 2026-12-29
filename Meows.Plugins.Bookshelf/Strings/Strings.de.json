@@ -14,6 +14,7 @@
   "bookshelf.empty.none": "Keine Ebooks in den eingeschalteten Ordnern.",
   "bookshelf.error.gone": "{0} ist nicht mehr da.",
   "bookshelf.error.open": "Konnte {0} nicht öffnen: {1}",
+  "bookshelf.error.staging": "{0} ließen sich nicht in den Ablageordner kopieren.",
   "bookshelf.field.book": "BUCH",
   "bookshelf.field.folders": "BEOBACHTETE ORDNER",
   "bookshelf.field.staging": "READER-ABLAGE",

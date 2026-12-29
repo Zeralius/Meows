@@ -137,6 +137,27 @@ public sealed class AccountSortingTests : IDisposable
     }
 
     [Fact]
+    public void The_account_above_the_table_beats_the_accounts_of_the_people_paid()
+    {
+        File.WriteAllText(Path.Combine(_root, "dkb.csv"),
+            $"\"Girokonto\";\"{Hers}\"\n\n" +
+            "Buchungsdatum;Zahlungsempfänger*in;Verwendungszweck;IBAN;Betrag\n" +
+            $"01.09.2026;FITNESS NORD;Beitrag;{His};-29,90\n");
+
+        Assert.Equal(Hers, Assert.Single(Statement.Read(_root).Sources).Account);
+    }
+
+    [Fact]
+    public void A_column_of_other_peoples_accounts_names_none_of_them_as_ones_own()
+    {
+        File.WriteAllText(Path.Combine(_root, "plain.csv"),
+            "Buchungsdatum;Empfänger;IBAN;Betrag\n" +
+            $"01.09.2026;FITNESS NORD;{His};-29,90\n02.09.2026;STREAMING AG;{Hers};-12,99\n");
+
+        Assert.Equal(Iban.Unknown, Assert.Single(Statement.Read(_root).Sources).Account);
+    }
+
+    [Fact]
     public void Picking_an_account_narrows_everything_to_it()
     {
         Export("hers.csv", Hers,

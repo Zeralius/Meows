@@ -170,7 +170,8 @@ public sealed class HomeViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<BackgroundTaskItem> Running => _background.Running;
 
-    public bool HasRunning => _background.RunningCount > 0;
+    /// <summary>Not on the page that says where to start: only Meows' own housekeeping runs then.</summary>
+    public bool HasRunning => _background.RunningCount > 0 && !IsWelcome;
 
     public ObservableCollection<HomePluginLine> Plugins { get; } = [];
 
@@ -199,6 +200,7 @@ public sealed class HomeViewModel : ObservableObject, IDisposable
         {
             if (SetField(ref _isStarting, value))
                 OnPropertyChanged(nameof(IsWelcome));
+                OnPropertyChanged(nameof(HasRunning));
         }
     }
 

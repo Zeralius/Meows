@@ -16,11 +16,11 @@ public sealed record NestPlace(string Key, string NameKey, string Path, bool IsK
 public sealed record NestMeasure(long Bytes, int Files, DateTime? NewestUtc);
 
 /// <summary>A place against its copy: how many files are not in the copy as they are here.</summary>
-public sealed record NestStanding(int Changed, long ChangedBytes, int Files, DateTime? CopyNewestUtc)
+public sealed record NestStanding(int Changed, long ChangedBytes, int Files, DateTime? CopyNewestUtc, int Unread = 0)
 {
     public bool HasCopy => CopyNewestUtc is not null;
 
-    public bool UpToDate => HasCopy && Changed == 0;
+    public bool UpToDate => HasCopy && Changed == 0 && Unread == 0;
 }
 
 public sealed record NestCopyOutcome(int Copied, long Bytes, IReadOnlyList<string> Failed);
@@ -84,9 +84,10 @@ public static class NestPlaces
 
     /// <summary>
     /// Every file under a place with its path relative to it. Links are not followed, so a
-    /// junction inside a save folder never pulls another drive into the copy.
+    /// junction inside a save folder never pulls another drive into the copy. A folder that will
+    /// not open is handed to <paramref name="unread"/>, because what is in it is not copied.
     /// </summary>
-    public static IEnumerable<FileInfo> Files(string root, CancellationToken token = default)
+    public static IEnumerable<FileInfo> Files(string root, CancellationToken token = default, Action<string>? unread = null)
     {
         if (!Directory.Exists(root))
             yield break;
@@ -103,6 +104,7 @@ public static class NestPlaces
             }
             catch (Exception)
             {
+                unread?.Invoke(folder.FullName);
                 continue;
             }
             foreach (var entry in entries)
@@ -129,7 +131,8 @@ public static class NestPlaces
         var changed = 0;
         long changedBytes = 0;
         var files = 0;
-        foreach (var file in Files(path, token))
+        var unread = 0;
+        foreach (var file in Files(path, token, _ => unread++))
         {
             files++;
             var twin = new FileInfo(System.IO.Path.Combine(copy, System.IO.Path.GetRelativePath(path, file.FullName)));
@@ -141,7 +144,7 @@ public static class NestPlaces
         }
 
         var copyNewest = Directory.Exists(copy) ? Measure(copy, token).NewestUtc ?? Directory.GetLastWriteTimeUtc(copy) : (DateTime?)null;
-        return new NestStanding(changed, changedBytes, files, copyNewest);
+        return new NestStanding(changed, changedBytes, files, copyNewest, unread);
     }
 
     /// <summary>
@@ -156,7 +159,7 @@ public static class NestPlaces
         var failed = new List<string>();
         var buffer = new byte[1024 * 1024];
 
-        foreach (var file in Files(path, token).ToList())
+        foreach (var file in Files(path, token, folder => failed.Add(System.IO.Path.GetRelativePath(path, folder))).ToList())
         {
             token.ThrowIfCancellationRequested();
             var relative = System.IO.Path.GetRelativePath(path, file.FullName);

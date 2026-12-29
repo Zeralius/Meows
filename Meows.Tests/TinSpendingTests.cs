@@ -213,4 +213,24 @@ public class SpendingTests
         Assert.Equal(0m, outMonth.Typical);
         Assert.Equal(0m, inMonth.Typical);
     }
+
+    [Fact]
+    public void A_transfer_made_every_month_is_left_out_of_both_directions_too()
+    {
+        // One transfer hid in the quieter month of two. A standing one is a series of its own, and
+        // was counted as income and as spending every month.
+        var charges = new List<Charge>();
+        for (var month = 5; month <= 8; month++)
+        {
+            charges.Add(new Charge(new DateTime(2026, month, 1), "SHOP", -10m, "giro.csv"));
+            charges.Add(new Charge(new DateTime(2026, month, 5), "UEBERTRAG TAGESGELD", -500m, "giro.csv"));
+            charges.Add(new Charge(new DateTime(2026, month, 6), "UEBERTRAG GIRO", 500m, "tagesgeld.csv"));
+            charges.Add(new Charge(new DateTime(2026, month, 28), "ARBEITGEBER GEHALT", 2400m, "giro.csv"));
+        }
+
+        string AccountOf(Charge c) => c.Source == "giro.csv" ? "DE111" : "DE222";
+
+        Assert.Equal(10m, Spending.Monthly(charges, Now, incoming: false, AccountOf).Total);
+        Assert.Equal(2400m, Spending.Monthly(charges, Now, incoming: true, AccountOf).Total);
+    }
 }

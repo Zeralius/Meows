@@ -47,6 +47,9 @@ survived the last one.
 Files under 4 KB are skipped, as are `Windows`, `Program Files`, `ProgramData`, recycle bins,
 `node_modules`, `.git`, `bin` and `obj`. Those hold duplicates that are supposed to exist.
 
+Files that are only in the cloud are left out and counted, because reading them would download them.
+One file with two names, a hard link for instance, is not a duplicate.
+
 Directory reparse points are skipped so a junction pointing at a parent cannot send the walk
 round in circles. An unreadable file or folder is passed over instead of aborting the scan.
 
@@ -101,6 +104,9 @@ each thing that is not right is one row, worst first:
 The check is the duplicate scan's staged one turned to face two roots. Sizes are compared first,
 and a pair whose sizes differ is settled without either file being opened. Then the first 64 KB,
 then the whole file, only for pairs that still agree.
+
+Every folder is compared, `.git`, `bin` and `node_modules` included, which the duplicate scan leaves
+out. A folder that would not open is listed, and the copy is then not called complete.
 
 **Trust size and date** skips the read for pairs whose size and modified time both match, which
 is what most backup tools assume and is fast. Left off, both files are read, which is the only

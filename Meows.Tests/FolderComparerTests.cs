@@ -43,6 +43,33 @@ public class FolderComparerTests : IDisposable
     private static readonly DateTime Noon = new(2026, 9, 1, 12, 0, 0, DateTimeKind.Utc);
 
     [Fact]
+    public void A_repository_whose_history_was_not_copied_is_not_a_complete_copy()
+    {
+        Write(_source, "a.txt", "alpha", Noon);
+        Write(_source, ".git/HEAD", "ref: refs/heads/main", Noon);
+        Write(_source, "bin/tool.dll", "tool", Noon);
+        Write(_copy, "a.txt", "alpha", Noon);
+
+        Assert.Equal(2, Run().Count(FindingKind.Missing));
+    }
+
+    [Fact]
+    public void A_folder_that_would_not_open_is_never_called_complete()
+    {
+        Write(_source, "a.txt", "alpha", Noon);
+        Write(_source, "shut/b.txt", "bravo", Noon);
+        Write(_copy, "a.txt", "alpha", Noon);
+
+        using (new ShutFolder(Path.Combine(_source, "shut")))
+        {
+            var report = Run();
+
+            Assert.False(report.CopyIsGood);
+            Assert.Equal("shut", Assert.Single(report.Findings, f => f.Kind == FindingKind.Unreadable).RelativePath);
+        }
+    }
+
+    [Fact]
     public void A_faithful_copy_has_nothing_to_report()
     {
         Write(_source, "a.txt", "alpha", Noon);

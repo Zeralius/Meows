@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Meows.Plugins.Bristle.ViewModels"
+             xmlns:m="using:Meows.Plugins.Abstractions"
+             x:Class="Meows.Plugins.Bristle.Views.BristleView"
+             x:DataType="vm:BristleViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="TextBlock.bad">
+            <Setter Property="Foreground" Value="{DynamicResource MeowsDangerText}" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="Foreground" Value="{DynamicResource MeowsWarnText}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsCard}"
+                BorderBrush="{DynamicResource MeowsLineSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="label" Text="{Binding Status}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{m:Tr bristle.look}" Command="{Binding LookCommand}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource MeowsDanger}"
+                BorderBrush="{DynamicResource MeowsDangerLine}"
+                BorderThickness="0,0,0,1"
+                Padding="14,8"
+                IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource MeowsDangerText}" TextWrapping="Wrap" />
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MeowsLineSoft}" BorderThickness="0,1,0,0" Padding="14,8">
+            <TextBlock Classes="label" Text="{m:Tr bristle.why}" TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,4,380">
+            <Panel>
+                <TextBlock Margin="14,12" Foreground="{DynamicResource MeowsTextMuted}" TextWrapping="Wrap"
+                           Text="{m:Tr bristle.empty}" IsVisible="{Binding IsEmpty}" />
+                <ListBox ItemsSource="{Binding Disks}" SelectedItem="{Binding Selected}" Margin="8" Background="Transparent" IsVisible="{Binding !IsEmpty}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DiskViewModel">
+                            <Grid ColumnDefinitions="18,*" ColumnSpacing="8">
+                                <TextBlock Text="{Binding Glyph}" FontWeight="Bold" TextAlignment="Center"
+                                           Classes.bad="{Binding IsBad}" Classes.note="{Binding IsNote}" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Detail}" Classes="label" />
+                                    <TextBlock Text="{Binding Lines[0]}" FontSize="12" TextWrapping="Wrap"
+                                               Classes.bad="{Binding IsBad}" Classes.note="{Binding IsNote}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+
+            <GridSplitter Grid.Column="1" Background="{DynamicResource MeowsRaised}" ResizeDirection="Columns" />
+
+            <Border Grid.Column="2" Classes="panel" BorderThickness="1,0,0,0" IsVisible="{Binding HasSelected}">
+                <ScrollViewer>
+                    <StackPanel Margin="14,12" Spacing="14">
+                        <TextBlock Text="{Binding Selected.Name, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Selected.Lines, FallbackValue={x:Null}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*,110,110" ColumnSpacing="8">
+                                <TextBlock Classes="label" Grid.Column="1" Text="{m:Tr bristle.now}" TextAlignment="Right" />
+                                <TextBlock Classes="label" Grid.Column="2" Text="{Binding Selected.BeforeTitle, FallbackValue=''}" TextAlignment="Right" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Selected.Facts, FallbackValue={x:Null}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FactRow">
+                                        <Grid ColumnDefinitions="*,110,110" ColumnSpacing="8" Margin="0,3">
+                                            <TextBlock Text="{Binding Name}" FontSize="12" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Now}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Before}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" Classes="label" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+
+</UserControl>

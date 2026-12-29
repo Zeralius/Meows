@@ -25,13 +25,15 @@ public static class Personas
     /// </summary>
     public static IReadOnlyList<(string NameKey, string[] PluginIds)> ReadyMade { get; } =
     [
+        ("persona.helper", ["meows.vet", "meows.litter", "meows.chonk", "meows.scent", "meows.nest"]),
         ("persona.gamer", ["meows.backlog", "meows.nest"]),
         ("persona.gamemaster", ["meows.familiar", "meows.collar", "meows.nest"]),
         ("persona.household", ["meows.collar", "meows.pantry", "meows.tin",
-            "meows.bookshelf", "meows.vet"]),
+            "meows.bookshelf", "meows.vet", "meows.tongue"]),
         ("persona.creator", ["meows.scruff", "meows.birdwatch", "meows.saucer", "meows.kibble",
             "meows.telegram-poster", "meows.backlog"]),
-        ("persona.developer", ["meows.cattery", "meows.trail", "meows.molt", "meows.chonk"]),
+        ("persona.developer", ["meows.cattery", "meows.trail", "meows.molt", "meows.chonk",
+            "meows.catwalk", "meows.prowl", "meows.stash"]),
     ];
 
     /// <summary>

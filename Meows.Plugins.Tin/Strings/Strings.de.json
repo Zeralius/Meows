@@ -38,7 +38,7 @@
   "tin.column.unnamed": "(ohne Überschrift)",
   "tin.columns.title": "Welche Spalte was ist. Einmal korrigiert, gilt es für jeden Export mit derselben Kopfzeile.",
   "tin.currency": "Währung",
-  "tin.description": "Liest die CSV-Exporte, die die Bank ohnehin herausgibt, und sagt, was regelmäßig abgeht, was still und leise teurer wurde und was noch immer für etwas läuft, das längst nicht mehr genutzt wird.",
+  "tin.description": "Liest die Auszüge, die die Bank herausgibt, als CSV oder PDF, und sagt, was regelmäßig abgeht, was still und leise teurer wurde und was noch für etwas läuft, das längst nicht mehr genutzt wird. Gelesen wird auf diesem PC, verschickt wird nichts.",
   "tin.dialog.folder": "In welchem Ordner liegen die Bankexporte",
   "tin.due": "Wieder um den {0}",
   "tin.empty": "Nichts Wiederkehrendes gefunden. Entweder reichen die Exporte nicht weit genug zurück, oder ein Filter links blendet alles aus. Es braucht drei Buchungen in gleichmäßigem Abstand, bevor etwas als wiederkehrend gilt.",

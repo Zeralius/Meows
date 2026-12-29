@@ -160,6 +160,16 @@ public class CsvTests
         Assert.Equal(-1, map.Reference);
     }
 
+    [Theory]
+    [InlineData("Bezeichnung Auftragskonto;IBAN Auftragskonto;BIC Auftragskonto;Bankname Auftragskonto;Buchungstag;Valutadatum;Name Zahlungsbeteiligter;IBAN Zahlungsbeteiligter;Buchungstext;Verwendungszweck;Betrag;Waehrung", "Name Zahlungsbeteiligter")]
+    [InlineData("Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag;Auftraggeberkonto;Bankleitzahl Auftraggeberkonto;IBAN Auftraggeberkonto", "Buchungstext")]
+    public void Ones_own_bank_is_never_taken_for_the_payee(string header, string payee)
+    {
+        var columns = header.Split(';');
+
+        Assert.Equal(payee, columns[Columns.Guess(columns).Name]);
+    }
+
     [Fact]
     public void A_header_nobody_recognises_is_incomplete_rather_than_wrong()
     {
@@ -216,6 +226,21 @@ public sealed class StatementTests : IDisposable
         var reading = Statement.Read(_root);
 
         Assert.Equal(3, reading.Charges.Count);
+        Assert.Equal(1, reading.Duplicates);
+    }
+
+    [Fact]
+    public void Two_payments_alike_but_for_what_they_were_for_are_two_payments()
+    {
+        File.WriteAllText(Path.Combine(_root, "giro.csv"),
+            "Buchungstag;Beguenstigter;Verwendungszweck;Betrag\n" +
+            "02.09.2026;SCHULVEREIN;Kind A;-25,00\n" +
+            "02.09.2026;SCHULVEREIN;Kind B;-25,00\n" +
+            "02.09.2026;SCHULVEREIN;Kind B;-25,00\n");
+
+        var reading = Statement.Read(_root);
+
+        Assert.Equal(-50.00m, reading.Charges.Sum(c => c.Amount));
         Assert.Equal(1, reading.Duplicates);
     }
 

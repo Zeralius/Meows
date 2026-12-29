@@ -107,52 +107,52 @@
                     BorderBrush="{DynamicResource MeowsLineSoft}"
                     BorderThickness="1,0,0,0">
                 <Panel>
-                    <TextBlock Text="{m:Tr bookshelf.pickone}"
-                               Classes="label"
-                               Margin="16"
-                               TextWrapping="Wrap"
-                               VerticalAlignment="Top"
-                               IsVisible="{Binding !HasSelection}" />
-
-                    <ScrollViewer IsVisible="{Binding HasSelection}">
+                    <ScrollViewer>
                         <StackPanel Margin="16" Spacing="12">
 
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="section" Text="{m:Tr bookshelf.field.book}" />
-                                <TextBlock Text="{Binding Selected.Shown}"
-                                           FontWeight="SemiBold"
-                                           TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Selected.Author}"
-                                           Classes="label"
-                                           IsVisible="{Binding Selected.HasAuthor}" />
-                                <TextBlock Text="{Binding Selected.OpenedText}" Classes="label" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Selected.SizeText}" Classes="label" />
-                            </StackPanel>
+                            <TextBlock Text="{m:Tr bookshelf.pickone}"
+                                       Classes="label"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding !HasSelection}" />
 
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="section" Text="{m:Tr bookshelf.field.status}" />
-                                <ComboBox ItemsSource="{Binding Statuses}"
-                                          SelectedItem="{Binding Selected.StatusChoice}"
-                                          HorizontalAlignment="Stretch">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:Choice">
-                                            <TextBlock Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
+                            <StackPanel Spacing="12" IsVisible="{Binding HasSelection}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="section" Text="{m:Tr bookshelf.field.book}" />
+                                    <TextBlock Text="{Binding Selected.Shown}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Selected.Author}"
+                                               Classes="label"
+                                               IsVisible="{Binding Selected.HasAuthor}" />
+                                    <TextBlock Text="{Binding Selected.OpenedText}" Classes="label" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Selected.SizeText}" Classes="label" />
+                                </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="{m:Tr bookshelf.open}"
-                                        Command="{Binding OpenCommand}"
-                                        FontSize="11" />
-                                <Button Content="{m:Tr bookshelf.reveal}"
-                                        Command="{Binding RevealCommand}"
-                                        FontSize="11" />
-                                <Button Content="{m:Tr bookshelf.recycle.one}"
-                                        Command="{Binding RecycleOneCommand}"
-                                        Classes="danger"
-                                        FontSize="11" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="section" Text="{m:Tr bookshelf.field.status}" />
+                                    <ComboBox ItemsSource="{Binding Statuses}"
+                                              SelectedItem="{Binding Selected.StatusChoice}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:Choice">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{m:Tr bookshelf.open}"
+                                            Command="{Binding OpenCommand}"
+                                            FontSize="11" />
+                                    <Button Content="{m:Tr bookshelf.reveal}"
+                                            Command="{Binding RevealCommand}"
+                                            FontSize="11" />
+                                    <Button Content="{m:Tr bookshelf.recycle.one}"
+                                            Command="{Binding RecycleOneCommand}"
+                                            Classes="danger"
+                                            FontSize="11" />
+                                </StackPanel>
                             </StackPanel>
 
                             <Border Background="{DynamicResource MeowsLineSoft}" Height="1" Margin="0,4" />

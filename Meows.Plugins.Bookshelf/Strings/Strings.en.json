@@ -14,6 +14,7 @@
   "bookshelf.empty.none": "No ebooks in the switched-on folders.",
   "bookshelf.error.gone": "{0} is not there any more.",
   "bookshelf.error.open": "Could not open {0}: {1}",
+  "bookshelf.error.staging": "{0} could not be copied to the staging folder.",
   "bookshelf.field.book": "BOOK",
   "bookshelf.field.folders": "WATCHED FOLDERS",
   "bookshelf.field.staging": "EREADER STAGING",

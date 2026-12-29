@@ -74,6 +74,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meows.Plugins.Catwalk", "Me
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meows.Plugins.Prowl", "Meows.Plugins.Prowl\Meows.Plugins.Prowl.csproj", "{96121F67-C334-43A3-B791-4C3DCD30CE39}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meows.Plugins.Tongue", "Meows.Plugins.Tongue\Meows.Plugins.Tongue.csproj", "{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -516,6 +518,18 @@ Global
 		{96121F67-C334-43A3-B791-4C3DCD30CE39}.Release|x64.Build.0 = Release|Any CPU
 		{96121F67-C334-43A3-B791-4C3DCD30CE39}.Release|x86.ActiveCfg = Release|Any CPU
 		{96121F67-C334-43A3-B791-4C3DCD30CE39}.Release|x86.Build.0 = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|x64.Build.0 = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Debug|x86.Build.0 = Debug|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|x64.ActiveCfg = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|x64.Build.0 = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|x86.ActiveCfg = Release|Any CPU
+		{3EF7A6AF-D2F3-4162-B8E2-3920A17D625E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

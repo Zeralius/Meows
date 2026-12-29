@@ -1,6 +1,7 @@
 # Vet
 
-Family PC health: disk room, reboot needed, backup age, diagnostic zip.
+Family PC health, in two pages: the checkup described here (disk room, reboot needed, backup age,
+diagnostic zip), and [Bristle](Bristle/README.md), what each drive says about its own health.
 
 Plugin id `meows.vet`.
 
@@ -8,7 +9,8 @@ Plugin id `meows.vet`.
 
 Reads the family PC in big text: every fixed drive with what is free of what there is (red
 under a tenth free, or under ten gigabytes whatever the size), whether Windows is waiting
-for a reboot to finish updates, and how old the newest file in the backup folder is. A
+for a reboot to finish updates, and how long ago the newest file in the backup folder was
+written or put there. It looks again by itself every six hours. A
 backup older than seven days — or whatever number the tab is told — counts as stale, and
 anything that wants doing stays said on the notification surface until the next checkup says
 otherwise. "Export diagnostics" writes one zip with what the checkup saw, for whoever helps.

@@ -17,9 +17,10 @@ public sealed record DriveReading(string Root, long Total, long Free, IReadOnlyL
 /// Every drive, once, on a date. One file per reading under the plugin's data folder.
 /// <paramref name="Budgeted"/> is the folders somebody set a budget on, at whatever depth they
 /// sit, kept apart from the drive's folders so they do not turn up twice in what grew. Null in a
-/// reading taken before budgets existed.
+/// reading taken before budgets existed. <paramref name="Machine"/> is the PC it was taken on: from
+/// a stick, Meows sees a different C: on every PC. Null in a reading from before 6.7.0.
 /// </summary>
-public sealed record Reading(DateTime At, IReadOnlyList<DriveReading> Drives, IReadOnlyList<FolderReading>? Budgeted = null)
+public sealed record Reading(DateTime At, IReadOnlyList<DriveReading> Drives, IReadOnlyList<FolderReading>? Budgeted = null, string? Machine = null)
 {
     /// <summary>A budgeted folder's size in this reading, or null when it was not measured.</summary>
     public long? SizeOf(string path) =>
@@ -101,7 +102,7 @@ public static class Readings
             drives.Add(new DriveReading(root, total, free, folders));
         }
 
-        return new Reading(DateTime.Now, drives, budgeted is null ? null : kept);
+        return new Reading(DateTime.Now, drives, budgeted is null ? null : kept, Environment.MachineName);
     }
 
     /// <summary>
@@ -137,40 +138,58 @@ public static class Readings
     public static void Save(string folder, Reading reading)
     {
         Directory.CreateDirectory(folder);
-        File.WriteAllText(FileFor(folder, reading.At), JsonSerializer.Serialize(reading, Json));
+        var file = FileFor(folder, reading.At);
+        // The same day on another PC is another reading, not a newer one of this.
+        if (reading.Machine is { } machine && One(file) is { Machine: { } other } && !Same(machine, other))
+            file = Path.Combine(folder, $"{reading.At:yyyy-MM-dd} {string.Concat(machine.Split(Path.GetInvalidFileNameChars()))}.json");
+        File.WriteAllText(file, JsonSerializer.Serialize(reading, Json));
     }
 
-    /// <summary>Every reading kept, oldest first. One that cannot be read is skipped rather than fatal.</summary>
-    public static IReadOnlyList<Reading> Load(string folder)
+    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    private static Reading? One(string file)
     {
+        try
+        {
+            return File.Exists(file) ? JsonSerializer.Deserialize<Reading>(File.ReadAllText(file), Json) : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Every reading of this PC, oldest first; one that names no PC counts as this one's. One that
+    /// cannot be read is skipped rather than fatal.
+    /// </summary>
+    public static IReadOnlyList<Reading> Load(string folder, string? machine = null)
+    {
+        machine ??= Environment.MachineName;
         if (!Directory.Exists(folder))
             return [];
 
         var readings = new List<Reading>();
         foreach (var file in Directory.EnumerateFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
         {
-            try
-            {
-                var reading = JsonSerializer.Deserialize<Reading>(File.ReadAllText(file), Json);
-                if (reading is not null)
-                    readings.Add(reading);
-            }
-            catch (Exception)
-            {
-            }
+            if (One(file) is { } reading && (reading.Machine is null || Same(reading.Machine, machine)))
+                readings.Add(reading);
         }
 
         return readings.OrderBy(r => r.At).ToList();
     }
 
-    /// <summary>Keeps the last so many readings, so the history never becomes the thing filling the disk.</summary>
+    /// <summary>Keeps the last so many readings of each PC, so the history never becomes the thing filling the disk.</summary>
     public static int Prune(string folder, int keep)
     {
         if (!Directory.Exists(folder))
             return 0;
-        var files = Directory.EnumerateFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).ToList();
         var gone = 0;
-        foreach (var file in files.Take(Math.Max(0, files.Count - keep)))
+        var spare = Directory.EnumerateFiles(folder, "*.json")
+            .GroupBy(f => One(f)?.Machine ?? Environment.MachineName, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(g => g.OrderBy(f => f, StringComparer.Ordinal).SkipLast(keep))
+            .ToList();
+        foreach (var file in spare)
         {
             try
             {

@@ -65,10 +65,10 @@ public sealed class PersonasTests
     {
         var personas = new List<PersonaSetting>();
 
-        Assert.Equal(5, Meows.Services.Personas.AddReadyMade(personas, English));
-        Assert.Equal(["Gamer", "Game master", "Household", "Creator", "Developer"], personas.Select(p => p.Name));
+        Assert.Equal(6, Meows.Services.Personas.AddReadyMade(personas, English));
+        Assert.Equal(["PC care", "Gamer", "Game master", "Household", "Creator", "Developer"], personas.Select(p => p.Name));
         Assert.Equal(0, Meows.Services.Personas.AddReadyMade(personas, English));
-        Assert.Equal(5, personas.Count);
+        Assert.Equal(6, personas.Count);
     }
 
     [Fact]

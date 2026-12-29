@@ -15,7 +15,7 @@ public sealed record WipeCandidate(string Path, FolderKind Kind, string? Note, b
 /// The same folder, measured: what is in it and when it was last written. Bytes is what is on
 /// the disk; CloudBytes is what the Skipped cloud-only files would add if pulled down.
 /// </summary>
-public sealed record MeasuredFolder(WipeCandidate Candidate, long Bytes, int Files, DateTime? Newest, int Unreadable, int Skipped, long CloudBytes = 0);
+public sealed record MeasuredFolder(WipeCandidate Candidate, long Bytes, int Files, DateTime? Newest, int Unreadable, int Skipped, long CloudBytes = 0, int Links = 0);
 
 /// <summary>
 /// The folders on the drives being wiped that are not a program and are on no other drive:
@@ -283,6 +283,7 @@ public static class WipeList
         var files = 0;
         var unreadable = 0;
         var skipped = 0;
+        var links = 0;
         DateTime? newest = null;
 
         var pending = new Stack<DirectoryInfo>();
@@ -317,11 +318,12 @@ public static class WipeList
                     unreadable++;
                 }
             }
+            links += FolderWalk.Links(current).Count;
             foreach (var child in FolderWalk.Into(current, skipSystemFolders: false))
                 pending.Push(child);
         }
 
-        return new MeasuredFolder(candidate, bytes, files, newest, unreadable, skipped, cloudBytes);
+        return new MeasuredFolder(candidate, bytes, files, newest, unreadable, skipped, cloudBytes, links);
     }
 
     /// <summary>

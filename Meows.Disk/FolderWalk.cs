@@ -45,6 +45,23 @@ public static class FolderWalk
     }
 
     /// <summary>
+    /// Folders in here that lead somewhere else and are not walked into, for whoever has to say
+    /// how much was left out. OneDrive's folders are not among them: Windows hides their mark
+    /// from an ordinary program.
+    /// </summary>
+    public static IReadOnlyList<DirectoryInfo> Links(DirectoryInfo directory)
+    {
+        try
+        {
+            return directory.GetDirectories().Where(d => d.Attributes.HasFlag(FileAttributes.ReparsePoint)).ToList();
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
     /// Files in this folder, or an empty array if it cannot be read. Same deal as Into: skip it
     /// rather than fail the whole scan.
     /// </summary>

@@ -65,6 +65,20 @@ public sealed class NestTests : IDisposable
     }
 
     [Fact]
+    public void A_folder_that_will_not_open_is_said_and_never_up_to_date()
+    {
+        var saves = Place("Saved Games", ("Game/slot1.sav", "one"), ("Shut/slot2.sav", "two"));
+        var copy = Path.Combine(_root, "stick", "saved-games");
+
+        using (new ShutFolder(Path.Combine(saves, "Shut")))
+        {
+            Assert.Equal(["Shut"], NestPlaces.CopyChanged(saves, copy, null, CancellationToken.None).Failed);
+            var standing = NestPlaces.Standing(saves, copy);
+            Assert.Equal((0, 1, false), (standing.Changed, standing.Unread, standing.UpToDate));
+        }
+    }
+
+    [Fact]
     public void A_folder_added_by_hand_gets_a_copy_of_its_own()
     {
         var a = NestPlaces.Added(Path.Combine(_root, "one", "Saves"));

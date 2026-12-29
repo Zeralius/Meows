@@ -73,6 +73,7 @@
   "rehome.filter": "Programme, Ordner, den Weg zurück suchen…",
   "rehome.filter.clear": "Leeren",
   "rehome.folder.detail": "{0} Dateien, neueste {1}",
+  "rehome.folder.links": ", {0} Verknüpfungen an andere Orte kommen nicht mit",
   "rehome.folder.pulled": ", {0} nur in der Cloud, werden geholt ({1})",
   "rehome.folder.reveal": "Im Explorer zeigen",
   "rehome.folder.skipped": ", {0} nur in der Cloud, übersprungen ({1})",

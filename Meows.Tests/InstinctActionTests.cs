@@ -184,6 +184,23 @@ public sealed class InstinctActionTests : IDisposable
     }
 
     [Fact]
+    public void A_picture_whose_ending_changes_never_takes_the_place_of_another()
+    {
+        var folder = Path.Combine(_root, "twins");
+        Directory.CreateDirectory(folder);
+        var jpeg = Path.Combine(folder, "a.jpeg");
+        var other = Path.Combine(folder, "a.jpg");
+        File.WriteAllBytes(jpeg, TestPictures.MarkedJpeg());
+        File.WriteAllText(other, "a different picture");
+
+        var final = Meows.Plugins.Scruff.ViewModels.ScruffViewModel.ReplaceInPlace(jpeg, Meows.Media.Preparer.Clean(File.ReadAllBytes(jpeg)));
+
+        Assert.Equal("a different picture", File.ReadAllText(other));
+        Assert.Equal("a (2).jpg", Path.GetFileName(final));
+        Assert.False(File.Exists(jpeg));
+    }
+
+    [Fact]
     public async Task Scruff_leaves_a_picture_that_carries_nothing_exactly_as_it_was_and_refuses_what_is_not_one()
     {
         var host = Host("scruff");

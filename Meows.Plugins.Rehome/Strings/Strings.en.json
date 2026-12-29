@@ -73,6 +73,7 @@
   "rehome.filter": "Search programs, folders, the way back…",
   "rehome.filter.clear": "Clear",
   "rehome.folder.detail": "{0} files, newest {1}",
+  "rehome.folder.links": ", {0} links to other places not carried",
   "rehome.folder.pulled": ", {0} cloud-only to pull down ({1})",
   "rehome.folder.reveal": "Show in Explorer",
   "rehome.folder.skipped": ", {0} cloud-only skipped ({1})",

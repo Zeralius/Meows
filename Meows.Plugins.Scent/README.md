@@ -15,7 +15,8 @@ The list Windows shows under Apps, with the columns it leaves out:
 - **When it was last opened**, from the list Explorer keeps for the Start menu. That knows what was
   opened by hand and nothing else, so a program it does not mention is *not known*, never *never*.
   Prefetch knows more, but only an administrator may read it.
-- **Whether winget has a newer one.** Programs winget knows and the list does not are added.
+- **Whether winget has a newer one.** Programs winget knows and the list does not are added. winget
+  will not list anything until its source's terms are accepted, so Meows accepts those for the look.
 
 Games a launcher installed are left out and counted; [Backlog](../Meows.Plugins.Backlog/README.md)
 has Steam's.

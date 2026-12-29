@@ -142,10 +142,7 @@ public static class Statement
 
             // The account the file is about, which it names somewhere: a column of its own, the
             // heading, a line above the table. Whatever the user said wins over what was found.
-            var account = Told(accounts, name)
-                          ?? Iban.Find(table.Rows.Take(40).Select(r => string.Join(" ", r))
-                              .Prepend(string.Join(" ", table.Header)))
-                          ?? Iban.Unknown;
+            var account = Told(accounts, name) ?? OwnAccount(table) ?? Iban.Unknown;
 
             var map = saved is not null && saved.TryGetValue(table.Signature, out var remembered)
                 ? remembered
@@ -178,7 +175,7 @@ public static class Statement
                     ? Tidy(row[map.Reference])
                     : "";
 
-                if (!seen.Add(account, name, date, amount, payee))
+                if (!seen.Add(account, name, date, amount, payee, reference))
                 {
                     duplicates++;
                     continue;
@@ -199,8 +196,8 @@ public static class Statement
     /// What has already been counted.
     ///
     /// Two rules, because the two kinds of duplicate are different. Inside one file, the same
-    /// payee for the same amount on the same day is one payment written twice, which is what
-    /// overlapping exports from one bank look like. Across two files, the dates rarely agree to
+    /// payee for the same amount on the same day, saying the same thing about itself, is one payment
+    /// written twice. Saying something different, "Kind A" and "Kind B", it is two. Across two files, the dates rarely agree to
     /// the day: a booking date in one and a value date in the other, or a PDF statement beside the
     /// CSV of the same months, so the same payee for the same amount within a few days is the same
     /// payment seen twice.
@@ -221,11 +218,11 @@ public static class Statement
         private readonly HashSet<string> _exact = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, List<(DateTime Date, string Source)>> _loose = new(StringComparer.Ordinal);
 
-        public bool Add(string account, string source, DateTime date, decimal amount, string payee)
+        public bool Add(string account, string source, DateTime date, decimal amount, string payee, string reference)
         {
             var key = $"{account}|{amount}|{Recurring.KeyOf(payee)}";
 
-            if (!_exact.Add($"{date:yyyy-MM-dd}|{source}|{key}"))
+            if (!_exact.Add($"{date:yyyy-MM-dd}|{source}|{key}|{reference}"))
                 return false;
 
             if (_loose.TryGetValue(key, out var already))
@@ -277,7 +274,7 @@ public static class Statement
 
         foreach (var charge in reading.Charges)
         {
-            if (!seen.Add(account, name, charge.Date, charge.Amount, charge.Name))
+            if (!seen.Add(account, name, charge.Date, charge.Amount, charge.Name, charge.Reference))
             {
                 duplicates++;
                 continue;
@@ -290,6 +287,40 @@ public static class Statement
         return new SourceFile(file, name, "", [], ColumnMap.None, reading.Lines, taken,
             reading.Problem ?? (taken == 0 ? ProblemNoRows : null), account);
     }
+
+    /// <summary>
+    /// The account a table is about: what stands above it, or in its heading, or in a column that
+    /// says the same account on every row. A column whose accounts change from row to row is the
+    /// other side of the payments, and its first entry is a stranger's account, not this one.
+    /// </summary>
+    private static string? OwnAccount(CsvTable table)
+    {
+        if (Iban.Find(table.Preamble.Append(string.Join(" ", table.Header))) is { } named)
+            return named;
+
+        for (var column = 0; column < table.Header.Count; column++)
+        {
+            var heading = table.Header[column].ToLowerInvariant();
+            if (OtherSide.Any(word => heading.Contains(word, StringComparison.Ordinal)))
+                continue;
+
+            var found = table.Rows
+                .Select(row => row[column])
+                .Where(cell => cell.Trim().Length > 0)
+                .Select(Iban.In)
+                .Distinct()
+                .Take(2)
+                .ToList();
+            if (found is [{ } only])
+                return only;
+        }
+
+        return null;
+    }
+
+    /// <summary>Headings of the column holding who was paid, whose account is never this one.</summary>
+    private static readonly string[] OtherSide =
+        ["beteiligt", "empfänger", "empfaenger", "beguenstigt", "begünstigt", "pflichtig", "verwendungszweck", "partner", "payee", "beneficiary"];
 
     /// <summary>What the user said this file belongs to, if they said anything.</summary>
     private static string? Told(IReadOnlyDictionary<string, string>? accounts, string fileName) =>

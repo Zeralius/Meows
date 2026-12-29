@@ -52,12 +52,20 @@ public partial class KibbleView : UserControl, IDisposable
 
         _keySource = TopLevel.GetTopLevel(this);
         _keySource?.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        _keySource?.AddHandler(GotFocusEvent, OnFocusMoved, RoutingStrategies.Bubble, handledEventsToo: true);
         KeepFocusOnGrid();
     }
+
+    /// <summary>Whether the focus got where it is by Tab or the arrows rather than by a click.</summary>
+    private bool _walked;
+
+    private void OnFocusMoved(object? sender, FocusChangedEventArgs e) =>
+        _walked = e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional;
 
     private void UnhookKeys()
     {
         _keySource?.RemoveHandler(KeyDownEvent, OnKeyDown);
+        _keySource?.RemoveHandler(GotFocusEvent, OnFocusMoved);
         _keySource = null;
     }
 
@@ -143,6 +151,11 @@ public partial class KibbleView : UserControl, IDisposable
         if (e.Source is TextBox or ComboBox)
             return;
 
+        // A digit with Ctrl or Alt is somebody else's shortcut. The main window takes Ctrl+2 for its
+        // second tab before it gets here; a tab in a window of its own has nobody doing that.
+        if (e.KeyModifiers != KeyModifiers.None)
+            return;
+
         if (e.Key is >= Key.D1 and <= Key.D9)
         {
             model.SendToCommand.Execute(e.Key - Key.D1 + 1);
@@ -158,6 +171,13 @@ public partial class KibbleView : UserControl, IDisposable
             e.Handled = true;
             return;
         }
+
+        // Somebody walking the buttons with Tab means the one they are on by Space and Enter. A
+        // button that merely was clicked keeps the focus too, and there Space still skips. The
+        // focus ring cannot tell the two apart: any key press shows it.
+        if (e.Key is Key.Space or Key.Enter && _walked && e.Source is Control control &&
+            control is not ListBox && TileUnder(control) is null)
+            return;
 
         if (e.Key == Key.Space)
         {

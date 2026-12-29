@@ -398,6 +398,12 @@ public sealed class LookalikeViewModel : ObservableObject, IDisposable
             return;
 
         var keeper = set.Keeper;
+        if (!await Task.Run(() => DuplicateFile.StillThere(keeper.Path, keeper.File.Size, keeper.File.ModifiedUtc) &&
+                                  DuplicateFile.StillThere(file.Path, file.File.Size, file.File.ModifiedUtc)))
+        {
+            Status = _host.Text["purrge.changed"];
+            return;
+        }
         var outcome = await Task.Run(() => RecycleBin.Send([file.Path]));
         if (outcome.Failed > 0)
         {

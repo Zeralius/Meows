@@ -57,10 +57,16 @@ public class CheckupTests : IDisposable
         var now = Path.Combine(backup, "deep", "new.txt");
         File.WriteAllText(old, "x");
         File.WriteAllText(now, "x");
+        File.SetCreationTimeUtc(old, DateTime.UtcNow.AddDays(-9).Date);
+        File.SetCreationTimeUtc(now, DateTime.UtcNow.AddDays(-5).Date);
         File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-9).Date);
         File.SetLastWriteTimeUtc(now, DateTime.UtcNow.AddDays(-2).Date);
 
         Assert.Equal(2, Checkup.BackupDays(backup, DateTime.UtcNow));
+
+        // An old picture copied over yesterday was backed up yesterday.
+        File.SetCreationTimeUtc(old, DateTime.UtcNow.AddDays(-1).Date);
+        Assert.Equal(1, Checkup.BackupDays(backup, DateTime.UtcNow));
         Assert.Null(Checkup.BackupDays(null, DateTime.UtcNow));
         Assert.Null(Checkup.BackupDays(Path.Combine(_root, "missing"), DateTime.UtcNow));
         Assert.Null(Checkup.BackupDays(Path.Combine(_root, "empty"), DateTime.UtcNow));
@@ -72,7 +78,8 @@ public class CheckupTests : IDisposable
         var text = Text();
         var healthy = new CheckupSummary { Drives = 2 };
 
-        Assert.Equal("2 drives, nothing wants doing", Checkup.SummaryOf(healthy, false, 7, text));
+        Assert.Equal("2 drives, nothing wants doing · no backup folder set", Checkup.SummaryOf(healthy, false, 7, text));
+        Assert.Equal("2 drives, nothing wants doing", Checkup.SummaryOf(new CheckupSummary { Drives = 2, BackupDays = 1 }, true, 7, text));
         Assert.False(Checkup.GlanceOf(healthy, false, 7, text)?.IsTrouble);
         Assert.Null(Checkup.GlanceOf(null, false, 7, text));
 
@@ -99,6 +106,7 @@ public class CheckupTests : IDisposable
         var summary = new CheckupSummary { AtUtc = DateTime.UtcNow, Drives = 1, RebootNeeded = false, BackupDays = 1 };
         var zip = Path.Combine(_root, "vet.zip");
 
+        File.WriteAllText(zip, "last month's, which the dialog has asked about");
         Checkup.WriteDiagnostics(zip, summary, true, 7, drives, text);
 
         using var archive = ZipFile.OpenRead(zip);
@@ -164,6 +172,7 @@ public sealed class VetTests : IDisposable
         Directory.CreateDirectory(backup);
         var file = Path.Combine(backup, "full.zip");
         File.WriteAllText(file, "x");
+        File.SetCreationTimeUtc(file, DateTime.UtcNow.AddDays(-9).Date);
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-9).Date);
 
         using var model = new VetViewModel(host, Healthy);

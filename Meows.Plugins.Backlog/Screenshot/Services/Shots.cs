@@ -161,15 +161,34 @@ public static class Shots
         }
 
         // Xbox Game Bar, Windows' own key, NVIDIA's default, ShareX's default, Minecraft.
-        Add(Path.Combine(profileRoot, "Videos", "Captures"), "Game Bar");
-        Add(Path.Combine(profileRoot, "Pictures", "Screenshots"), "Windows");
-        Add(Path.Combine(profileRoot, "Videos"), "Videos");
-        Add(Path.Combine(profileRoot, "Documents", "ShareX", "Screenshots"), "ShareX");
+        Add(Path.Combine(OwnFolder(profileRoot, "Videos"), "Captures"), "Game Bar");
+        Add(Path.Combine(OwnFolder(profileRoot, "Pictures"), "Screenshots"), "Windows");
+        Add(OwnFolder(profileRoot, "Videos"), "Videos");
+        Add(Path.Combine(OwnFolder(profileRoot, "Documents"), "ShareX", "Screenshots"), "ShareX");
         foreach (var configured in ShareXFolders(profileRoot))
             Add(configured, "ShareX");
         Add(Path.Combine(appDataRoot, ".minecraft", "screenshots"), "Minecraft");
 
         return found;
+    }
+
+    /// <summary>
+    /// Pictures, Videos or Documents where Windows really has them: moved to another drive or into
+    /// OneDrive, they are not under the profile any more. For a profile other than the one signed
+    /// in there is nobody to ask, so the usual place is taken.
+    /// </summary>
+    private static string OwnFolder(string profileRoot, string name)
+    {
+        var usual = Path.Combine(profileRoot, name);
+        if (!string.Equals(profileRoot.TrimEnd('\\'), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), StringComparison.OrdinalIgnoreCase))
+            return usual;
+        var real = Environment.GetFolderPath(name switch
+        {
+            "Videos" => Environment.SpecialFolder.MyVideos,
+            "Pictures" => Environment.SpecialFolder.MyPictures,
+            _ => Environment.SpecialFolder.MyDocuments,
+        });
+        return real.Length > 0 ? real : usual;
     }
 
     /// <summary>
@@ -182,7 +201,7 @@ public static class Shots
         string config;
         try
         {
-            config = Path.Combine(profileRoot, "Documents", "ShareX", "ApplicationConfig.json");
+            config = Path.Combine(OwnFolder(profileRoot, "Documents"), "ShareX", "ApplicationConfig.json");
             if (!File.Exists(config))
                 return [];
         }

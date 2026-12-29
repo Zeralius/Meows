@@ -9,7 +9,7 @@ namespace Meows.Plugins.Purrge.Services;
 /// tools assume and is fast; not trusting them reads both, which is the only way to catch a copy
 /// that went bad without anything touching its date.
 /// </summary>
-public sealed record CompareOptions(bool TrustTimestamps = false, bool SkipSystemFolders = true);
+public sealed record CompareOptions(bool TrustTimestamps = false);
 
 public enum FindingKind
 {
@@ -45,7 +45,7 @@ public sealed record Finding(
 }
 
 /// <summary>The whole answer: how much was looked at, and everything that was not right.</summary>
-public sealed record CompareReport(int Checked, long BytesChecked, int ReadInFull, IReadOnlyList<Finding> Findings)
+public sealed record CompareReport(int Checked, long BytesChecked, int ReadInFull, IReadOnlyList<Finding> Findings, int LinksNotFollowed = 0)
 {
     public int Count(FindingKind kind) => Findings.Count(f => f.Kind == kind);
 
@@ -86,12 +86,17 @@ public sealed class FolderComparer
     {
         var sourceRoot = Path.GetFullPath(source);
         var copyRoot = Path.GetFullPath(copy);
-        var walk = new ScanOptions(MinimumBytes: 0, options.SkipSystemFolders);
+
+        // Every folder, .git and bin among them. The duplicate scan leaves those out to be quick; an
+        // answer to "is this copy complete" that leaves something out has to say so, or is wrong.
+        var walk = new ScanOptions(MinimumBytes: 0, SkipSystemFolders: false);
+        var closed = new List<string>();
+        var links = 0;
 
         // Everything on the source side, by its path relative to the root. The relative path is
         // the identity: the same file under both roots is the same file.
         var sourceFiles = new List<string>();
-        foreach (var path in DuplicateScanner.EnumerateFiles(sourceRoot, walk, token))
+        foreach (var path in DuplicateScanner.EnumerateFiles(sourceRoot, walk, token, closed.Add, () => links++))
         {
             sourceFiles.Add(path);
             if (sourceFiles.Count % 500 == 0)
@@ -99,12 +104,18 @@ public sealed class FolderComparer
         }
 
         var copySeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var path in DuplicateScanner.EnumerateFiles(copyRoot, walk, token))
+        var closedInCopy = new List<string>();
+        foreach (var path in DuplicateScanner.EnumerateFiles(copyRoot, walk, token, closedInCopy.Add))
             copySeen.Add(Path.GetRelativePath(copyRoot, path));
 
         progress?.Report(new ScanProgress(ScanPhase.Hashing, sourceFiles.Count, sourceFiles.Count, MeowsText.Current["purrge.comparing"]));
 
-        var findings = new List<Finding>();
+        // A folder that would not open is a finding: nothing can be said about what is in it.
+        var findings = closed.Select(p => Path.GetRelativePath(sourceRoot, p))
+            .Concat(closedInCopy.Select(p => Path.GetRelativePath(copyRoot, p)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(p => new Finding(FindingKind.Unreadable, p, Path.Combine(sourceRoot, p), Path.Combine(copyRoot, p), null, null, null, null))
+            .ToList();
         long bytes = 0;
         var readInFull = 0;
         var done = 0;
@@ -173,7 +184,7 @@ public sealed class FolderComparer
             .ToList();
 
         progress?.Report(new ScanProgress(ScanPhase.Done, sourceFiles.Count, 0, $"{ordered.Count} finding(s)"));
-        return new CompareReport(sourceFiles.Count, bytes, readInFull, ordered);
+        return new CompareReport(sourceFiles.Count, bytes, readInFull, ordered, links);
     }
 
     /// <summary>

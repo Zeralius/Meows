@@ -13,6 +13,7 @@
   "pantry.expiry.today": "{0}, heute",
   "pantry.expiry.tomorrow": "{0}, morgen",
   "pantry.field.body.hint": "Zutaten, Schritte, Markdown ok…",
+  "pantry.field.expires": "Haltbar bis",
   "pantry.field.minutes.hint": "Minuten",
   "pantry.field.recipe": "REZEPT",
   "pantry.field.stock": "WIRD KNAPP",

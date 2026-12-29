@@ -108,19 +108,36 @@ public class LibraryTests : IDisposable
         Directory.CreateDirectory(staging);
         File.WriteAllBytes(Path.Combine(staging, "Author - First.epub"), Enumerable.Repeat((byte)4, 200).ToArray());
 
-        var (copied, skipped) = Library.Stage([first], staging);
+        var (copied, skipped, _) = Library.Stage([first], staging);
 
         Assert.Equal(0, copied);
         Assert.Equal(1, skipped);
         Assert.True(File.Exists(first));
 
         var second = Book("Author - Second.epub", 5);
-        (copied, skipped) = Library.Stage([second], staging);
+        (copied, skipped, _) = Library.Stage([second], staging);
 
         Assert.Equal(1, copied);
         Assert.Equal(0, skipped);
         Assert.True(File.Exists(second));
         Assert.True(File.Exists(Path.Combine(staging, "Author - Second.epub")));
+    }
+
+    [Fact]
+    public void Two_different_books_by_one_name_both_arrive_and_neither_is_replaced()
+    {
+        var staging = Path.Combine(_root, "staged-twins");
+        var one = Path.Combine(_root, "one", "book.epub");
+        var two = Path.Combine(_root, "two", "book.epub");
+        foreach (var (path, length) in new[] { (one, 100), (two, 150) })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, new byte[length]);
+        }
+
+        Assert.Equal((2, 0, 1), Library.Stage([one, two, Path.Combine(_root, "gone.epub")], staging));
+        Assert.Equal((0, 2, 0), Library.Stage([one, two], staging));
+        Assert.Equal([100L, 150L], Directory.GetFiles(staging).Select(f => new FileInfo(f).Length).Order());
     }
 
     [Fact]

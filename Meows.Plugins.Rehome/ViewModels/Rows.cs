@@ -159,6 +159,8 @@ public sealed class FolderRowViewModel : ObservableObject
             var text = MeowsText.Current.Format("rehome.folder.detail", _measured.Files, _measured.Newest?.ToString("d MMM yyyy") ?? "–");
             if (_measured.Skipped > 0)
                 text += MeowsText.Current.Format(IncludeCloud ? "rehome.folder.pulled" : "rehome.folder.skipped", _measured.Skipped, FolderSize.Humanise(_measured.CloudBytes));
+            if (_measured.Links > 0)
+                text += MeowsText.Current.Format("rehome.folder.links", _measured.Links);
             if (_measured.Unreadable > 0)
                 text += MeowsText.Current.Format("rehome.folder.unreadable", _measured.Unreadable);
             return text;

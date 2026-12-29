@@ -1,30 +1,43 @@
 using Avalonia.Controls;
 using Meows.Plugins.Abstractions;
+using Meows.Plugins.Bristle;
 using Meows.Plugins.Vet.Services;
 using Meows.Plugins.Vet.ViewModels;
 using Meows.Plugins.Vet.Views;
 
 namespace Meows.Plugins.Vet;
 
-public sealed class VetPlugin : IMeowsPlugin
+/// <summary>
+/// Whether the machine is all right, in two pages: the checkup, and what each disk says about its own
+/// health (Bristle).
+/// </summary>
+public sealed class VetPlugin() : PagedPlugin(new CheckupPage(), new BristlePlugin())
+{
+    /// <summary>The job that runs the checkup with no window.</summary>
+    public const string CheckJob = "check";
+
+    public override string PlainName => "vet.name.plain";
+
+    public override string Description => "vet.description";
+}
+
+/// <summary>The first page: room on the drives, a pending reboot, the age of the backup.</summary>
+internal sealed class CheckupPage : IMeowsPlugin
 {
     /// <summary>Stable forever. It is the settings key and the activation record.</summary>
     public string Id => "meows.vet";
 
     public string DisplayName => "Vet";
 
-    public string PlainName => "vet.name.plain";
+    public string PlainName => "vet.page.plain";
 
-    public string Description => "vet.description";
+    public string Description => "vet.page.description";
 
     public string Icon => "🩺";
 
     public string Category => "group.disk";
 
     public PluginTopics Topics => PluginTopics.Files | PluginTopics.Everyday;
-
-    /// <summary>The job that runs the checkup with no window.</summary>
-    public const string CheckJob = "check";
 
     public IReadOnlyList<RecordedKind> Records =>
     [
@@ -33,7 +46,7 @@ public sealed class VetPlugin : IMeowsPlugin
 
     public IReadOnlyList<PluginJob> Jobs =>
     [
-        new(CheckJob, "vet.job.check", "vet.job.check.hint"),
+        new(VetPlugin.CheckJob, "vet.job.check", "vet.job.check.hint"),
     ];
 
     public Control CreateView(IMeowsHost host) => new VetView
@@ -49,7 +62,7 @@ public sealed class VetPlugin : IMeowsPlugin
 
     public Task<string> RunJob(string jobId, IMeowsJobHost host, CancellationToken token)
     {
-        if (jobId != CheckJob)
+        if (jobId != VetPlugin.CheckJob)
             throw new JobDeclinedException(host.Text.Format("vet.job.unknown", jobId));
 
         var settings = host.LoadSettings<VetSettings>() ?? new VetSettings();

@@ -114,7 +114,7 @@ public static class Checkup
     }
 
     /// <summary>
-    /// How old the newest file in the backup folder is, in whole days. Null when the folder is
+    /// How long ago the newest file in the backup folder was written or put there, in whole days. Null when the folder is
     /// not set, is gone, or holds nothing. The folder itself is never written to.
     /// </summary>
     public static int? BackupDays(string? folder, DateTime nowUtc)
@@ -132,7 +132,11 @@ public static class Checkup
                 {
                     try
                     {
-                        return (DateTime?)File.GetLastWriteTimeUtc(f);
+                        // Whichever is later: a copy keeps the date of what it was copied from,
+                        // and only the day it was put here says when it was backed up.
+                        var written = File.GetLastWriteTimeUtc(f);
+                        var arrived = File.GetCreationTimeUtc(f);
+                        return (DateTime?)(arrived > written ? arrived : written);
                     }
                     catch (Exception)
                     {
@@ -184,9 +188,14 @@ public static class Checkup
         else if (summary.BackupDays is { } days && days > warnDays)
             parts.Add(text.Format("vet.backup.stale", days));
 
-        return parts.Count == 0
+        if (parts.Count > 0)
+            return new Verdict(true, parts);
+
+        // Not trouble, since plenty of people back up some other way, but "nothing wants doing"
+        // by itself reads as if the backup had been looked at.
+        return backupSet
             ? new Verdict(false, [text.Format("vet.healthy", summary.Drives)])
-            : new Verdict(true, parts);
+            : new Verdict(false, [text.Format("vet.healthy", summary.Drives), text["vet.backup.none"]]);
     }
 
     /// <summary>The line under the header from the last checkup.</summary>
@@ -229,7 +238,9 @@ public static class Checkup
         if (directory is not null)
             Directory.CreateDirectory(directory);
 
-        using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        // The dialog has already asked about replacing a file by that name.
+        using var file = File.Create(zipPath);
+        using var zip = new ZipArchive(file, ZipArchiveMode.Create);
         var entry = zip.CreateEntry("checkup.txt");
         using var writer = new StreamWriter(entry.Open());
         foreach (var line in lines)

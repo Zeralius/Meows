@@ -19,7 +19,25 @@ public enum ScanPhase
 
 public sealed record ScanProgress(ScanPhase Phase, int FilesSeen, int Candidates, string Detail);
 
-public sealed record DuplicateFile(string Path, long Size, DateTime CreatedUtc, DateTime ModifiedUtc);
+public sealed record DuplicateFile(string Path, long Size, DateTime CreatedUtc, DateTime ModifiedUtc)
+{
+    /// <summary>
+    /// Whether a file is still there with the size and date it had when it was read. Asked of the
+    /// copy that goes and of the one that stays, right before anything is removed.
+    /// </summary>
+    public static bool StillThere(string path, long size, DateTime modifiedUtc)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return info.Exists && info.Length == size && info.LastWriteTimeUtc == modifiedUtc;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+}
 
 public sealed record DuplicateSet(long Size, IReadOnlyList<DuplicateFile> Files)
 {
@@ -38,6 +56,9 @@ public sealed record DuplicateSet(long Size, IReadOnlyList<DuplicateFile> Files)
 /// </summary>
 public sealed class DuplicateScanner
 {
+    /// <summary>Files the last scan left alone because they are only in the cloud and reading them downloads them.</summary>
+    public int CloudOnly { get; private set; }
+
     public async Task<IReadOnlyList<DuplicateSet>> ScanAsync(
         string root,
         ScanOptions options,
@@ -65,6 +86,7 @@ public sealed class DuplicateScanner
     {
         var bySize = new Dictionary<long, List<string>>();
         var seen = 0;
+        CloudOnly = 0;
 
         // Asked about particular files: only their sizes can hold a copy, so nothing else is
         // even opened, and the files themselves are in the pool whether the walk meets them or not.
@@ -78,9 +100,11 @@ public sealed class DuplicateScanner
             {
                 try
                 {
+                    // The same file asked about twice is one file, not a pair.
+                    if (!wanted.Add(Path.GetFullPath(path)))
+                        continue;
                     var size = new FileInfo(path).Length;
                     wantedSizes.Add(size);
-                    wanted.Add(Path.GetFullPath(path));
                     if (!bySize.TryGetValue(size, out var list))
                         bySize[size] = list = [];
                     list.Add(Path.GetFullPath(path));
@@ -99,9 +123,12 @@ public sealed class DuplicateScanner
                 continue;
 
             long size;
+            bool cloudOnly;
             try
             {
-                size = new FileInfo(path).Length;
+                var info = new FileInfo(path);
+                size = info.Length;
+                cloudOnly = FileIdentity.IsCloudOnly(info);
             }
             catch (Exception)
             {
@@ -112,6 +139,11 @@ public sealed class DuplicateScanner
                 continue;
             if (wantedSizes is not null && !wantedSizes.Contains(size))
                 continue;
+            if (cloudOnly)
+            {
+                CloudOnly++;
+                continue;
+            }
 
             if (!bySize.TryGetValue(size, out var list))
                 bySize[size] = list = [];
@@ -143,7 +175,10 @@ public sealed class DuplicateScanner
                     if (fullGroup.Count < 2)
                         continue;
 
+                    // Two ways to one file are not two copies, and removing "the other one" would
+                    // remove the only one there is.
                     var files = fullGroup
+                        .DistinctBy(p => FileIdentity.Of(p) ?? p, StringComparer.OrdinalIgnoreCase)
                         .Select(Describe)
                         .OfType<DuplicateFile>()
                         .ToList();
@@ -155,7 +190,7 @@ public sealed class DuplicateScanner
 
             hashed += paths.Count;
             progress?.Report(new ScanProgress(ScanPhase.Hashing, seen, candidateCount - hashed,
-                $"{results.Count} duplicate set(s) so far"));
+                MeowsText.Current.Format("purrge.progress.sets", results.Count)));
         }
 
         if (wanted is not null)
@@ -204,7 +239,8 @@ public sealed class DuplicateScanner
     /// should not kill the whole scan, and reparse points need skipping or a junction pointing
     /// at a parent sends this round forever.
     /// </summary>
-    internal static IEnumerable<string> EnumerateFiles(string root, ScanOptions options, CancellationToken token)
+    internal static IEnumerable<string> EnumerateFiles(string root, ScanOptions options, CancellationToken token,
+        Action<string>? unreadable = null, Action? link = null)
     {
         // DirectoryInfo objects rather than path strings, because a string has to be turned back
         // into one to walk it and that round trip is where Windows quietly drops a trailing space.
@@ -216,11 +252,26 @@ public sealed class DuplicateScanner
             token.ThrowIfCancellationRequested();
             var current = stack.Pop();
 
+            if (unreadable is not null && !IsWindowsOwn(current) && !FolderWalk.CanRead(current))
+                unreadable(current.FullName);
+            if (link is not null)
+            {
+                foreach (var _ in FolderWalk.Links(current))
+                    link();
+            }
+
             foreach (var file in FolderWalk.Files(current))
                 yield return file.FullName;
 
             foreach (var child in FolderWalk.Into(current, options.SkipSystemFolders))
-                stack.Push(child);
+            {
+                if (unreadable is null || !IsWindowsOwn(child))
+                    stack.Push(child);
+            }
         }
     }
+
+    /// <summary>The two folders Windows keeps at the top of every drive. Nobody's backup holds them.</summary>
+    private static bool IsWindowsOwn(DirectoryInfo folder) =>
+        folder.Parent is { Parent: null } && folder.Name is "$Recycle.Bin" or "$RECYCLE.BIN" or "System Volume Information";
 }

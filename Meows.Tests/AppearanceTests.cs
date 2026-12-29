@@ -106,6 +106,55 @@ public sealed class AppearanceTests
         Assert.Contains("card", Appearance.LowContrast(colours));
     }
 
+    /// <summary>Quiet text named its colour itself, so a selected row in the dark-blue schemes hid it.</summary>
+    [AvaloniaTheory]
+    [InlineData("classic")]
+    [InlineData("green")]
+    [InlineData("amber")]
+    [InlineData("original")]
+    public void Quiet_text_reads_on_a_selected_row_in_every_scheme(string scheme)
+    {
+        var app = Application.Current!;
+        var before = app.RequestedThemeVariant;
+        var list = new ListBox
+        {
+            ItemsSource = new[] { "one", "two" },
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((text, _) =>
+            {
+                var quiet = new TextBlock { Text = text };
+                quiet[!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("MeowsTextMuted");
+                return quiet;
+            }),
+        };
+        var window = new Window { Width = 300, Height = 200, Content = list };
+        try
+        {
+            app.RequestedThemeVariant = ThemeVariant.Light;
+            Appearance.ApplyScheme(new ShellPreferences { Theme = Appearance.Light, ColourScheme = scheme });
+            window.Show();
+            list.SelectedIndex = 0;
+            Dispatcher.UIThread.RunJobs();
+
+            Color Of(int row) => ((ISolidColorBrush)Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(list.ContainerFromIndex(row)!)
+                .OfType<TextBlock>().First().Foreground!).Color;
+            Assert.True(window.TryFindResource("MeowsSelection", ThemeVariant.Light, out var behind));
+            var selection = ((ISolidColorBrush)behind!).Color.ToString();
+            Assert.True(Appearance.Contrast(Of(0).ToString(), selection) >= 4.5, $"{Of(0)} on {selection}");
+
+            var first = Of(1);
+            list.SelectedIndex = 1;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(first, Of(0));
+        }
+        finally
+        {
+            window.Close();
+            Appearance.ApplyScheme(new ShellPreferences());
+            app.RequestedThemeVariant = before;
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
     [AvaloniaFact]
     public void A_scheme_updates_resource_brushes_when_the_theme_changes_and_original_restores_them()
     {

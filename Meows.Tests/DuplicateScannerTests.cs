@@ -48,6 +48,41 @@ public sealed class DuplicateScannerTests : IDisposable
     }
 
     [Fact]
+    public async Task One_file_reached_twice_is_not_a_copy_of_itself()
+    {
+        var file = Write("only.bin", Payload(1));
+        Assert.Empty(await new DuplicateScanner().ScanAsync([_root], new ScanOptions(OnlyCopiesOf: [file, file.ToUpperInvariant()]), null, CancellationToken.None));
+
+        // A folder and the folder above it: the walk meets the file twice.
+        Write("sub/below.bin", Payload(2));
+        Assert.Empty(await new DuplicateScanner().ScanAsync([_root, Path.Combine(_root, "sub")], new ScanOptions(), null, CancellationToken.None));
+
+        // By another name, through a junction the walk is started from.
+        var link = Path.Combine(_root, "link");
+        Assert.True(Meows.Disk.Junction.Create(link, Path.Combine(_root, "sub")));
+        try
+        {
+            Assert.Empty(await new DuplicateScanner().ScanAsync([Path.Combine(_root, "sub"), link], new ScanOptions(), null, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(link);
+        }
+    }
+
+    [Fact]
+    public async Task Files_only_in_the_cloud_are_counted_and_not_opened()
+    {
+        Write("here.bin", Payload(1));
+        var cloud = Write("sub/cloud.bin", Payload(1));
+        File.SetAttributes(cloud, File.GetAttributes(cloud) | FileAttributes.Offline);
+
+        var scanner = new DuplicateScanner();
+        Assert.Empty(await scanner.ScanAsync([_root], new ScanOptions(), null, CancellationToken.None));
+        Assert.Equal(1, scanner.CloudOnly);
+    }
+
+    [Fact]
     public async Task Identical_files_are_grouped_across_folders()
     {
         var payload = Payload(1);

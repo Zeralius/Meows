@@ -110,6 +110,8 @@ public sealed class PurrgeViewModel : ObservableObject, IDisposable, IHandoffTar
             OnEverythingChanged();
             Compare.Reread();
             Lookalikes.Reread();
+            foreach (var set in Sets)
+                set.Reread();
             Groom.Reread();
         });
     }
@@ -535,6 +537,8 @@ public sealed class PurrgeViewModel : ObservableObject, IDisposable, IHandoffTar
         StatusMessage = Sets.Count == 0
             ? _host.Text["purrge.status.none"]
             : _host.Text.Format("purrge.status.done", ResultSummary);
+        if (_scanner.CloudOnly > 0)
+            StatusMessage += " " + _host.Text.Format("purrge.status.cloud", _scanner.CloudOnly.ToString("N0"));
         _host.Log($"Scan finished: {(Sets.Count == 0 ? "no duplicates" : ResultSummary)}");
 
         if (Sets.Count > 0)
@@ -682,7 +686,8 @@ public sealed class PurrgeViewModel : ObservableObject, IDisposable, IHandoffTar
             if (problems.Count > 0)
                 ErrorMessage = string.Join(" ", problems);
 
-            var deleted = outcome?.Deleted ?? 0;
+            // What is gone, not what Windows reported: it calls a run it broke off halfway zero.
+            var deleted = gone.Sum(g => g.Gone.Count);
             StatusMessage = _host.Text.Format("purrge.status.removed", what, deleted);
             _host.Log(LogLevel.Warning, $"Purrge {what}: {deleted} deleted, {outcome?.Failed ?? 0} failed, {skipped} set(s) left alone as changed since the scan");
         }
@@ -693,7 +698,28 @@ public sealed class PurrgeViewModel : ObservableObject, IDisposable, IHandoffTar
         }
     }
 
+    /// <summary>
+    /// One removal at a time. A second one started while the first copy is still on its way to the
+    /// bin would count that copy as the one that stays, and take the last.
+    /// </summary>
     private async Task RemoveAsync(DuplicateSetViewModel set, IReadOnlyList<DuplicateFileViewModel> doomed, string what)
+    {
+        if (_isRemoving)
+            return;
+        _isRemoving = true;
+        RaiseActionState();
+        try
+        {
+            await RemoveNowAsync(set, doomed, what);
+        }
+        finally
+        {
+            _isRemoving = false;
+            RaiseActionState();
+        }
+    }
+
+    private async Task RemoveNowAsync(DuplicateSetViewModel set, IReadOnlyList<DuplicateFileViewModel> doomed, string what)
     {
         ErrorMessage = null;
         var paths = doomed.Select(d => d.FullPath).ToList();
@@ -742,19 +768,7 @@ public sealed class PurrgeViewModel : ObservableObject, IDisposable, IHandoffTar
             _host.Store.Record("recycled", file.FullPath, what, new Dictionary<string, string> { ["size"] = file.File.Size.ToString() });
     }
 
-    /// <summary>Whether the file is still there with the size and date it had when it was hashed.</summary>
-    private static bool StillAsScanned(DuplicateFile file)
-    {
-        try
-        {
-            var info = new FileInfo(file.Path);
-            return info.Exists && info.Length == file.Size && info.LastWriteTimeUtc == file.ModifiedUtc;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
+    private static bool StillAsScanned(DuplicateFile file) => DuplicateFile.StillThere(file.Path, file.Size, file.ModifiedUtc);
 
     private async Task LoadThumbnailsAsync()
     {

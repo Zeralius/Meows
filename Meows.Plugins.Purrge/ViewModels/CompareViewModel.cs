@@ -210,10 +210,15 @@ public sealed class CompareViewModel : ObservableObject, IDisposable
             if (_report is not { } report)
                 return "";
 
-            return _host.Text.Format("purrge.compare.summary",
+            var text = _host.Text.Format("purrge.compare.summary",
                 report.Checked, DuplicateSetViewModel.Format(report.BytesChecked),
                 report.Count(FindingKind.Missing), report.Count(FindingKind.Stale),
                 report.Count(FindingKind.Different), report.Count(FindingKind.Extra));
+            if (report.Count(FindingKind.Unreadable) is > 0 and var closed)
+                text += _host.Text.Format("purrge.compare.summary.unreadable", closed);
+            if (report.LinksNotFollowed > 0)
+                text += _host.Text.Format("purrge.compare.summary.links", report.LinksNotFollowed);
+            return text;
         }
     }
 
@@ -272,7 +277,7 @@ public sealed class CompareViewModel : ObservableObject, IDisposable
 
         var source = Source;
         var copy = Copy;
-        var options = new CompareOptions(TrustTimestamps, _settings().SkipSystemFolders);
+        var options = new CompareOptions(TrustTimestamps);
 
         _task = _host.Background.Run(
             _host.Text.Format("purrge.task.compare", Path.GetFileName(source.TrimEnd(Path.DirectorySeparatorChar))),

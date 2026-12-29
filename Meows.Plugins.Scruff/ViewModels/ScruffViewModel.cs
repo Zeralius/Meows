@@ -638,6 +638,7 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
         var failures = new List<string>();
         var files = Files.ToList();
         var output = OutputFolder;
+        var now = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         try
         {
@@ -663,20 +664,7 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
                         var name = file.CleanName;
                         if (inPlace)
                         {
-                            var folder = Path.GetDirectoryName(file.Path) ?? "";
-                            var final = Path.Combine(folder, name);
-                            var temp = Path.Combine(folder, "." + name + ".scruff");
-                            File.WriteAllBytes(temp, clean.Bytes);
-
-                            var outcome = RecycleBin.Send([file.Path]);
-                            if (outcome.Failed > 0)
-                            {
-                                File.Delete(temp);
-                                failures.Add($"{file.Name}: {outcome.FailureReason}");
-                                continue;
-                            }
-
-                            File.Move(temp, final, overwrite: true);
+                            now[file.Path] = ReplaceInPlace(file.Path, clean);
                         }
                         else
                         {
@@ -687,7 +675,8 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
                     }
                     catch (Exception ex)
                     {
-                        failures.Add($"{file.Name}: {ex.Message}");
+                        // ReplaceInPlace names the file itself.
+                        failures.Add(ex.Message.StartsWith(file.Name + ":", StringComparison.Ordinal) ? ex.Message : $"{file.Name}: {ex.Message}");
                     }
                 }
             }, _closing.Token);
@@ -702,7 +691,7 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
             // Cleaned in place means the pile is now the cleaned files, so read them again.
             if (inPlace)
             {
-                var paths = files.Select(f => Path.Combine(Path.GetDirectoryName(f.Path) ?? "", f.CleanName)).ToList();
+                var paths = files.Select(f => now.GetValueOrDefault(f.Path, f.Path)).ToList();
                 ClearFiles();
                 AddPaths(paths);
             }
@@ -754,7 +743,9 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
     /// Bin, then into its place under the name its format calls for. The original's modified
     /// time is put back on it, because the bot orders a queue by that time and a file cleaned in
     /// a queue must not jump to the front of it. Throws with the reason when the original would
-    /// not go to the bin, having taken the new copy away again.
+    /// not go to the bin, having taken the new copy away again. When the format calls for another
+    /// ending and a different picture already has that name, the cleaned one takes a free name:
+    /// a.jpeg beside an unrelated a.jpg becomes a (2).jpg.
     /// </summary>
     public static string ReplaceInPlace(string path, Prepared clean)
     {
@@ -764,6 +755,8 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
             ? name
             : Path.GetFileNameWithoutExtension(name) + clean.Extension;
         var final = Path.Combine(folder, wanted);
+        if (!string.Equals(final, path, StringComparison.OrdinalIgnoreCase))
+            final = Unique(final);
         var temp = Path.Combine(folder, "." + wanted + ".scruff");
         var written = File.GetLastWriteTimeUtc(path);
 
@@ -775,7 +768,7 @@ public sealed class ScruffViewModel : ObservableObject, IDisposable, IHandoffTar
             throw new IOException($"{name}: {outcome.FailureReason}");
         }
 
-        File.Move(temp, final, overwrite: true);
+        File.Move(temp, final);
         File.SetLastWriteTimeUtc(final, written);
         return final;
     }

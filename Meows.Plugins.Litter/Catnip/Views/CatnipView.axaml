@@ -20,6 +20,7 @@
         </Style>
     </UserControl.Styles>
 
+    <Panel>
     <DockPanel>
 
         <Border DockPanel.Dock="Top"
@@ -172,4 +173,34 @@
 
     </DockPanel>
 
+    <Border IsVisible="{Binding IsAsking}" Background="{DynamicResource MeowsVeil}" m:Veil.HoldsFocus="True">
+        <Border Background="{DynamicResource MeowsCard}"
+                BorderBrush="{DynamicResource MeowsDangerLine}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="20,16"
+                MaxWidth="440"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel Spacing="10">
+                <TextBlock Text="{Binding ConfirmPrompt}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                <TextBlock Text="{m:Tr catnip.confirm.detail}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,8,*">
+                    <Button Grid.Column="0"
+                            Content="{m:Tr mouser.cancel}"
+                            Command="{Binding CancelRecycleCommand}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                    <Button Grid.Column="2"
+                            Content="{m:Tr catnip.recycle}"
+                            Command="{Binding ConfirmRecycleCommand}"
+                            Classes="danger"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Border>
+
+    </Panel>
 </UserControl>

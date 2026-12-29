@@ -51,6 +51,18 @@ public static class Columns
         "memo", "subject", "narrative", "info",
     ];
 
+    /// <summary>
+    /// Headings about the account the file belongs to, not about who was paid. "Bankname
+    /// Auftragskonto" holds the word "name" and stands to the left of "Name Zahlungsbeteiligter",
+    /// and "Auftraggeberkonto" holds "auftraggeber": taken for the payee, every payment in the
+    /// file goes to one's own bank, and nothing says that is wrong.
+    /// </summary>
+    private static readonly string[] NeverAName =
+    [
+        "auftragskonto", "auftraggeberkonto", "bankname", "kontoname", "account name", "iban", "bic",
+        "bankleitzahl", "blz", "kontonummer", "account number",
+    ];
+
     private static readonly string[] AmountWords =
     [
         "betrag", "umsatz", "amount", "value", "wert", "soll", "haben", "debit", "credit",
@@ -72,7 +84,7 @@ public static class Columns
                 kinds.Add("date");
             if (Rank(cell, AmountWords) >= 0)
                 kinds.Add("amount");
-            if (Rank(cell, NameWords) >= 0)
+            if (NameRank(cell) >= 0)
                 kinds.Add("name");
         }
 
@@ -88,14 +100,14 @@ public static class Columns
 
     public static ColumnMap Guess(IReadOnlyList<string> header)
     {
-        var name = Best(header, NameWords);
-        var reference = Best(header, PurposeWords);
+        var name = Best(header, NameRank);
+        var reference = Best(header, cell => Rank(cell, PurposeWords));
 
         // One column cannot be both. When the export has a single text column, it is the name.
         return new ColumnMap(
-            Best(header, DateWords),
+            Best(header, cell => Rank(cell, DateWords)),
             name,
-            Best(header, AmountWords),
+            Best(header, cell => Rank(cell, AmountWords)),
             reference == name ? -1 : reference);
     }
 
@@ -108,14 +120,14 @@ public static class Columns
     /// it is empty on every row that is not a returned direct debit: without this the whole file
     /// reads as unparseable, which is exactly how it was found.
     /// </summary>
-    private static int Best(IReadOnlyList<string> header, string[] words)
+    private static int Best(IReadOnlyList<string> header, Func<string, int> rankOf)
     {
         var found = -1;
         var bestRank = int.MaxValue;
 
         for (var i = 0; i < header.Count; i++)
         {
-            var rank = Rank(header[i], words);
+            var rank = rankOf(header[i]);
             if (rank < 0 || rank >= bestRank)
                 continue;
 
@@ -124,6 +136,16 @@ public static class Columns
         }
 
         return found;
+    }
+
+    /// <summary>How well a heading fits the payee, or -1, also for one that names one's own account.</summary>
+    private static int NameRank(string cell) =>
+        IsAboutAnAccount(cell) ? -1 : Rank(cell, NameWords);
+
+    private static bool IsAboutAnAccount(string cell)
+    {
+        var text = cell.Trim().ToLowerInvariant();
+        return NeverAName.Any(word => text.Contains(word, StringComparison.Ordinal));
     }
 
     private static int Rank(string? cell, string[] words)

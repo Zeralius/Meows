@@ -45,6 +45,22 @@ public sealed class MoltCatalogTests : IDisposable
     private Sheddable BuildOutput() => Build().Single(s => s.Id == "build");
 
     [Fact]
+    public void A_temp_folder_with_something_from_today_deep_inside_is_left_alone()
+    {
+        var temp = Folder("temp");
+        foreach (var name in new[] { "old", "busy" })
+            File(Folder("temp", name, "deep", "deeper"), "data.bin", 1000);
+        var long_ago = DateTime.Now.AddDays(-60);
+        foreach (var entry in new DirectoryInfo(temp).GetFileSystemInfos("*", SearchOption.AllDirectories).OrderByDescending(e => e.FullName.Length))
+            entry.CreationTime = entry.LastWriteTime = long_ago;
+
+        // Written over in place: no folder above it says so.
+        System.IO.File.SetLastWriteTime(Path.Combine(temp, "busy", "deep", "deeper", "data.bin"), DateTime.Now);
+
+        Assert.Equal([Path.Combine(temp, "old")], Build().Single(s => s.Id == "temp").Paths);
+    }
+
+    [Fact]
     public void Bin_and_obj_under_the_chosen_folder_are_found()
     {
         Project("ProjectA");

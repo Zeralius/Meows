@@ -395,9 +395,10 @@ public static class FolderMove
             return new CarryOutcome(false, nameof(CarryRefusal.NoRoom), 0, 0);
 
         var returning = link + ReturningSuffix;
+        var seen = new Dictionary<string, (long Length, DateTime Written)>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            var copied = CopyVerified(target, returning, measured.Bytes, progress, token);
+            var copied = CopyVerified(target, returning, measured.Bytes, progress, token, seen);
             if (copied is not null)
             {
                 TryDelete(returning);
@@ -421,6 +422,41 @@ public static class FolderMove
             return new CarryOutcome(false, "link", 0, 0);
         }
 
+        // Programs worked on through the junction while this copied. With it gone nothing new gets
+        // in, stepping aside fails if a file is still open, and then the carried folder is held
+        // against what was copied: a game saved meanwhile is only in there, and it is about to be
+        // deleted.
+        var aside = target + AsideSuffix;
+        var moved = false;
+        try
+        {
+            Directory.Move(target, aside);
+            moved = true;
+        }
+        catch (Exception)
+        {
+        }
+        if (!moved || !Unchanged(aside, seen))
+        {
+            var left = moved ? aside : target;
+            try
+            {
+                if (moved)
+                    Directory.Move(aside, target);
+                left = target;
+                if (Junction.Create(link, target) && SameFolder(LinkTarget(link), target))
+                {
+                    TryDelete(returning);
+                    return new CarryOutcome(false, moved ? "changed" : "inuse", 0, 0);
+                }
+            }
+            catch (Exception)
+            {
+            }
+            // The junction would not come back. Everything is still there, and the outcome says where.
+            return new CarryOutcome(false, "link", 0, 0) { Left = left };
+        }
+
         try
         {
             Directory.Move(returning, link);
@@ -429,17 +465,25 @@ public static class FolderMove
         {
             // The junction is gone and the copy home could not take its name: put the junction
             // back so nothing that pointed here breaks, and keep both copies.
-            Junction.Create(link, target);
+            try
+            {
+                Directory.Move(aside, target);
+                Junction.Create(link, target);
+            }
+            catch (Exception)
+            {
+                return new CarryOutcome(false, ex.Message, 0, 0) { Left = aside };
+            }
             return new CarryOutcome(false, ex.Message, 0, 0) { Left = returning };
         }
 
         try
         {
-            Directory.Delete(target, recursive: true);
+            Directory.Delete(aside, recursive: true);
         }
         catch (Exception)
         {
-            return new CarryOutcome(true, null, measured.Bytes, measured.Files) { Left = target };
+            return new CarryOutcome(true, null, measured.Bytes, measured.Files) { Left = aside };
         }
         return new CarryOutcome(true, null, measured.Bytes, measured.Files);
     }
